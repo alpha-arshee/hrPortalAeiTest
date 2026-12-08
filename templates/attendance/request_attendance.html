@@ -464,7 +464,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const accuracy = Number(accInput.value);
         if (!latInput.value || !lngInput.value || !Number.isFinite(accuracy) || accuracy > MAX_LOCATION_ACCURACY_METERS) {
             e.preventDefault();
-            setError('Location accuracy must be 300m or better before submitting.');
+            setError('Location accuracy must be 300 meters or better before submitting.');
         }
     });
 
