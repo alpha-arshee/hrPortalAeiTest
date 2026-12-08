@@ -223,6 +223,9 @@
                                 {% else %}
 
                                     {{ log.device_id }}
+                                    <div class="text-muted small">
+                                        {{ log.location_address|default:'' }}  
+                                    </div>
                                     {% if log.longitude and log.latitude %}
                                         <div class="text-muted small">
                                             Location: {{ log.longitude }}, {{ log.latitude }}

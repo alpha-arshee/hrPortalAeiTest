@@ -20,7 +20,6 @@ class RequestAttendanceTests(SimpleTestCase):
             reverse('attendance:request_attendance'),
             {
                 'punch_date': '2026-12-08',
-                'hr_reason': 'Working remotely',
                 'punch_time': '',
                 'latitude': '12.9716',
                 'longitude': '77.5946',
@@ -47,7 +46,7 @@ class RequestAttendanceTests(SimpleTestCase):
         self.assertEqual(saved_log.punch_date.isoformat(), '2026-12-08')
         self.assertIsNotNone(saved_log.punch_time)
         self.assertEqual(saved_log.status, 'IN')
-        self.assertEqual(saved_log.hr_reason, 'Working remotely')
+        self.assertIsNone(saved_log.hr_reason)
         self.assertEqual(saved_log.latitude, 12.9716)
         self.assertEqual(saved_log.longitude, 77.5946)
         self.assertEqual(saved_log.device_id, 'EMPLOYEE_REQUEST')

@@ -17,9 +17,7 @@
                 Mark Attendance
             </h2>
 
-            <p class="text-muted mb-0">
-                Submit attendance for work completed outside the office. It will be marked immediately.
-            </p>
+            <p class="text-muted mb-0">Submit your attendance details. It will be marked immediately.</p>
         </div>
 
     </div>
@@ -116,32 +114,6 @@
                                 </small>
 
                             </div> {% endcomment %}
-
-                            <!-- Reason -->
-
-                            <div class="col-12">
-
-                                <label for="{{ form.hr_reason.id_for_label }}"
-                                       class="form-label fw-semibold">
-
-                                    Reason
-                                    <span class="text-danger">*</span>
-
-                                </label>
-
-                                {{ form.hr_reason }}
-
-                                {% if form.hr_reason.errors %}
-                                    <div class="text-danger small mt-1">
-                                        {{ form.hr_reason.errors }}
-                                    </div>
-                                {% endif %}
-
-                                <small class="text-muted d-block mt-1">
-                                    Example: Working from home, client visit, remote support, field work, etc.
-                                </small>
-
-                            </div>
 
                             <!-- Location Capture -->
 
@@ -240,7 +212,7 @@
                                 <h6>Submit Details</h6>
 
                                 <p>
-                                    Provide the attendance date, work details, and your current location.
+                                    Provide the attendance date and your current location.
                                 </p>
 
                             </div>

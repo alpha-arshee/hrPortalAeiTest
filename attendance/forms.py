@@ -82,14 +82,6 @@ class EmployeeAttendanceRequestForm(forms.ModelForm):
         widget=forms.DateInput(attrs={'type': 'date', 'class': 'form-control'}),
         help_text='Optional: Leave blank to use current date'
     )
-    hr_reason = forms.CharField(
-        label='Reason',
-        widget=forms.Textarea(attrs={
-            'rows': 4,
-            'class': 'form-control',
-            'placeholder': 'e.g., Working from home, Remote meeting, etc.',
-        }),
-    )
     latitude = forms.FloatField(
         required=True,
         widget=forms.HiddenInput(),
@@ -105,8 +97,7 @@ class EmployeeAttendanceRequestForm(forms.ModelForm):
     class Meta:
         model = BiometricLog
         fields = [
-            'punch_date', 'hr_reason', 'punch_time', 'latitude', 'longitude',
-            'location_accuracy',
+            'punch_date', 'punch_time', 'latitude', 'longitude', 'location_accuracy',
         ]
         widgets = {
             'punch_date': forms.DateInput(attrs={'type': 'date', 'class': 'form-control'}),

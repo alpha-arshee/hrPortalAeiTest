@@ -444,7 +444,7 @@ def hr_add_attendance(request):
                 pass
             # set a device marker so raw device column isn't empty
             try:
-                bl.device_id = f"HR_MANUAL_{request.user.id}"
+                bl.device_id = f"HR_MANUAL /{request.user.username or request.user.id}/"
             except Exception:
                 bl.device_id = 'HR_MANUAL'
             bl.save()
