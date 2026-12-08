@@ -1,10 +1,7 @@
 from django import forms
 from django.utils import timezone
-from .models import Leave, AttendanceRequest
-from .models import BiometricLog
-from django import forms
+from .models import BiometricLog, Leave
 from accounts.models import User
-from django.db import DatabaseError
 
 class LeaveRequestForm(forms.ModelForm):
     leave_type = forms.ChoiceField(
@@ -74,42 +71,51 @@ class HRAddAttendanceForm(forms.ModelForm):
 
 
 class EmployeeAttendanceRequestForm(forms.ModelForm):
-    """Employee submits attendance request when not in office"""
+    """Employee marks attendance when not in the office."""
     punch_time = forms.TimeField(
         required=False,
         widget=forms.TimeInput(attrs={'type': 'time', 'class': 'form-control'}),
         help_text='Optional: Leave blank to use current time'
     )
-    request_date = forms.DateField(
+    punch_date = forms.DateField(
         required=False,
         widget=forms.DateInput(attrs={'type': 'date', 'class': 'form-control'}),
         help_text='Optional: Leave blank to use current date'
     )
+    hr_reason = forms.CharField(
+        label='Reason',
+        widget=forms.Textarea(attrs={
+            'rows': 4,
+            'class': 'form-control',
+            'placeholder': 'e.g., Working from home, Remote meeting, etc.',
+        }),
+    )
     latitude = forms.FloatField(
-            required=True,
-            widget=forms.HiddenInput(),
-            error_messages={'required': 'Location is required to submit this request.'}
-        )
+        required=True,
+        widget=forms.HiddenInput(),
+        error_messages={'required': 'Location is required to mark attendance.'}
+    )
     longitude = forms.FloatField(
         required=True,
         widget=forms.HiddenInput(),
-        error_messages={'required': 'Location is required to submit this request.'}
+        error_messages={'required': 'Location is required to mark attendance.'}
     )
     location_accuracy = forms.FloatField(required=False, widget=forms.HiddenInput())
 
-    
     class Meta:
-        model = AttendanceRequest
-        fields = ['request_date', 'reason', 'punch_time', 'latitude', 'longitude', 'location_accuracy']
+        model = BiometricLog
+        fields = [
+            'punch_date', 'hr_reason', 'punch_time', 'latitude', 'longitude',
+            'location_accuracy',
+        ]
         widgets = {
-            'request_date': forms.DateInput(attrs={'type': 'date', 'class': 'form-control'}),
-            'reason': forms.Textarea(attrs={'rows': 4, 'class': 'form-control', 'placeholder': 'e.g., Working from home, Remote meeting, etc.'}),
+            'punch_date': forms.DateInput(attrs={'type': 'date', 'class': 'form-control'}),
         }
 
     def clean(self):
         cleaned = super().clean()
-        if not cleaned.get('request_date'):
-            cleaned['request_date'] = timezone.localdate()
+        if not cleaned.get('punch_date'):
+            cleaned['punch_date'] = timezone.localdate()
         if not cleaned.get('punch_time'):
             cleaned['punch_time'] = timezone.localtime().time().replace(microsecond=0)
 

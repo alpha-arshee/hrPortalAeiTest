@@ -1,14 +1,14 @@
 from django.shortcuts import render, redirect
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.db import DatabaseError, transaction
+from django.db import transaction
 import logging
 
 from accounts.decorators import hr_admin_required
 from .forms import LeaveRequestForm, EmployeeAttendanceRequestForm
 from .forms import HRAddAttendanceForm
 from django.db.models import Q
-from .models import BiometricLog, AttendanceRequest
+from .models import BiometricLog
 from .models import Overtime
 
 from accounts.models import User
@@ -1165,53 +1165,40 @@ from attendance.utils.geocoding import reverse_geocode
 
 @login_required
 def request_attendance(request):
-    """Employee submits an attendance request"""
+    """Record an employee's attendance directly in the biometric log."""
     today = timezone.localdate()
 
     if request.method == 'POST':
         form = EmployeeAttendanceRequestForm(request.POST)
         if form.is_valid():
             try:
-                existing = AttendanceRequest.objects.filter(
-                    user=request.user,
-                    request_date=form.cleaned_data['request_date']
+                employee_id = request.user.employee_id or request.user.username
+                existing = BiometricLog.objects.filter(
+                    employee_id=employee_id,
+                    punch_date=form.cleaned_data['punch_date'],
+                    status='IN',
                 ).first()
 
                 if existing:
-                    messages.warning(request, f"Attendance has already been submitted for {form.cleaned_data['request_date']}.")
+                    messages.warning(request, f"Attendance has already been marked for {form.cleaned_data['punch_date']}.")
                     return redirect('attendance:request_attendance')
 
-                attendance_request = form.save(commit=False)
-                attendance_request.user = request.user
-                attendance_request.status = 'approved'
-                attendance_request.punch_time = form.cleaned_data['punch_time']
+                attendance_log = form.save(commit=False)
+                attendance_log.user = request.user
+                attendance_log.employee_id = employee_id
+                attendance_log.first_name = request.user.first_name
+                attendance_log.department = request.user.department or 'N/A'
+                attendance_log.status = 'IN'
+                attendance_log.device_id = 'EMPLOYEE_REQUEST'
+                attendance_log.punch_time = form.cleaned_data['punch_time'].isoformat()
                 latitude = form.cleaned_data.get('latitude')
                 longitude = form.cleaned_data.get('longitude')
                 # reverse geocode to get a human-readable address if lat/lon are provided
                 if latitude and longitude:
                     location_data = reverse_geocode(latitude, longitude)
                     if location_data:
-                        attendance_request.location_address = (
-                            location_data.get('full_address')
-                        )
-                attendance_request.save()
-
-                try:
-                    BiometricLog.objects.create(
-                        employee_id=request.user.employee_id or request.user.username,
-                        user=request.user,
-                        first_name=request.user.first_name,
-                        department=request.user.department or 'N/A',
-                        punch_date=attendance_request.request_date,
-                        punch_time=attendance_request.punch_time.isoformat(),
-                        status='IN',
-                        device_id=f"Location: {attendance_request.location_address}" or 'N/A',
-                        longitude=attendance_request.longitude,
-                        latitude=attendance_request.latitude,
-                    )
-                except DatabaseError:
-                    attendance_request.delete()
-                    raise
+                        attendance_log.location_address = location_data.get('full_address')
+                attendance_log.save()
 
                 messages.success(request, "Attendance marked successfully.")
                 return redirect('attendance:my_attendance_requests')
@@ -1228,7 +1215,7 @@ def request_attendance(request):
     context = {
         'form': form,
         'today': today,
-        'request_date': form.cleaned_data.get('request_date') if form.is_bound else today,
+        'request_date': form.cleaned_data.get('punch_date') if form.is_bound else today,
     }
     return render(request, 'attendance/request_attendance.html', context)
 
@@ -1238,17 +1225,14 @@ def request_attendance(request):
 
 @login_required
 def my_attendance_requests(request):
-    """Employee views their own attendance requests"""
-    requests_list = AttendanceRequest.objects.filter(user=request.user).order_by('-submitted_at')
-    approved_count = requests_list.filter(status='approved').count()
-    pending_count = requests_list.filter(status='pending').count()
-    rejected_count = requests_list.filter(status='rejected').count()
+    """Show attendance records for the current employee."""
+    requests_list = BiometricLog.objects.filter(
+        user=request.user,
+        status='IN',
+    ).order_by('-punch_date', '-punch_time')
 
     context = {
         'requests': requests_list,
-        'approved_count': approved_count,
-        'pending_count': pending_count,
-        'rejected_count': rejected_count,
     }
     return render(request, 'attendance/my_attendance_requests.html', context)
 

@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}My Attendance Requests{% endblock %}
+{% block title %}My Attendance{% endblock %}
 
 {% block content %}
 
@@ -17,64 +17,16 @@
                 My Attendance
             </h2>
 
-            <p class="text-muted mb-0">
-                View attendance submitted through this form.
-            </p>
+            <p class="text-muted mb-0">View your marked attendance records.</p>
         </div>
 
         <a href="{% url 'attendance:request_attendance' %}"
            class="btn btn-primary">
 
             <i class="fas fa-plus me-2"></i>
-            New Request
+            Mark Attendance
 
         </a>
-
-    </div>
-
-    <!-- Summary Cards -->
-
-    <div class="row g-3 mb-4">
-
-        <!-- Total Requests -->
-        <div class="col-12 col-sm-6 col-lg-3">
-            <div class="card border-0 shadow-sm h-100 text-center">
-                <div class="card-body">
-                    <h2 class="fw-bold text-primary mb-1">{{ requests|length }}</h2>
-                    <p class="text-muted mb-0">Total Requests</p>
-                </div>
-            </div>
-        </div>
-
-        <!-- Approved -->
-        <div class="col-12 col-sm-6 col-lg-3">
-            <div class="card border-0 shadow-sm h-100 text-center ">
-                <div class="card-body">
-                    <h2 class="fw-bold mb-1">{{ approved_count }}</h2>
-                    <p class="mb-0">Marked Automatically</p>
-                </div>
-            </div>
-        </div>
-
-        <!-- Pending -->
-        <div class="col-12 col-sm-6 col-lg-3">
-            <div class="card border-0 shadow-sm h-100 text-center ">
-                <div class="card-body">
-                    <h2 class="fw-bold mb-1">{{ pending_count }}</h2>
-                    <p class="mb-0">Pending Requests</p>
-                </div>
-            </div>
-        </div>
-
-        <!-- Rejected -->
-        <div class="col-12 col-sm-6 col-lg-3">
-            <div class="card border-0 shadow-sm h-100 text-center ">
-                <div class="card-body">
-                    <h2 class="fw-bold mb-1">{{ rejected_count }}</h2>
-                    <p class="mb-0">Rejected Requests</p>
-                </div>
-            </div>
-        </div>
 
     </div>
 
@@ -103,7 +55,7 @@
 
             <h5 class="mb-0">
                 <i class="fas fa-list me-2"></i>
-                Attendance Request History
+                Attendance History
             </h5>
 
             <span class="badge bg-primary">
@@ -128,8 +80,6 @@
                             <th>Location</th>
                             <th>Punch Time</th>
                             <th>Status</th>
-                            <th>Submitted</th>
-                            <th>Action</th>
                         </tr>
 
                     </thead>
@@ -142,16 +92,18 @@
 
                             <td>
                                 <strong>
-                                    {{ req.request_date|date:"d M Y" }}
+                                    {{ req.punch_date|date:"d M Y" }}
                                 </strong>
                             </td>
 
                             <td class="reason-column">
-                                {{ req.reason }}
+                                {{ req.hr_reason|default:"—" }}
                             </td>
                             <td class="reason-column">
                                 {% if req.location_address %}
                                     {{ req.location_address }}
+                                {% elif req.latitude and req.longitude %}
+                                    {{ req.latitude }}, {{ req.longitude }}
                                 {% else %}
                                     <span class="text-muted">Location not captured</span>
                                 {% endif %}
@@ -159,7 +111,7 @@
                             <td>
 
                                 {% if req.punch_time %}
-                                    {{ req.punch_time|time:"H:i" }}
+                                    {{ req.punch_time|slice:":5" }}
                                 {% else %}
                                     -
                                 {% endif %}
@@ -168,54 +120,7 @@
 
                             <td>
 
-                                {% if req.status == 'pending' %}
-                                    <span class="badge bg-warning text-dark">
-                                        ⏳ Pending (legacy)
-                                    </span>
-
-                                {% elif req.status == 'approved' %}
-                                    <span class="badge bg-success">
-                                        ✓ Marked
-                                    </span>
-
-                                {% elif req.status == 'rejected' %}
-                                    <span class="badge bg-danger">
-                                        ✗ Rejected
-                                    </span>
-                                {% endif %}
-
-                            </td>
-
-                            <td>
-
-                                <small class="text-muted">
-                                    {{ req.submitted_at|date:"d M Y H:i" }}
-                                </small>
-
-                            </td>
-
-                            <td>
-
-                                {% if req.status == 'rejected' %}
-
-                                <button
-                                    class="btn btn-sm btn-outline-danger"
-                                    data-bs-toggle="popover"
-                                    data-bs-title="Rejection Reason"
-                                    data-bs-content="{{ req.rejection_reason }}"
-                                    data-bs-trigger="hover">
-
-                                    View Reason
-
-                                </button>
-
-                                {% else %}
-
-                                <span class="text-muted">
-                                    —
-                                </span>
-
-                                {% endif %}
+                                <span class="badge bg-success">Marked</span>
 
                             </td>
 
@@ -235,16 +140,16 @@
 
                 <i class="fas fa-calendar-times"></i>
 
-                <h5>No Requests Found</h5>
+                <h5>No Attendance Records Found</h5>
 
                 <p class="mb-3">
-                    You haven't submitted any attendance requests yet.
+                    You haven't marked any attendance using this form yet.
                 </p>
 
                 <a href="{% url 'attendance:request_attendance' %}"
                    class="btn btn-primary">
 
-                    Create First Request
+                    Mark Attendance
 
                 </a>
 

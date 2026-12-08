@@ -70,24 +70,24 @@
 
                             <div class="col-12">
 
-                                <label for="{{ form.request_date.id_for_label }}"
+                                <label for="{{ form.punch_date.id_for_label }}"
                                        class="form-label fw-semibold">
 
-                                    Request Date
+                                    Attendance Date
                                     <span class="text-danger">*</span>
 
                                 </label>
 
-                                {{ form.request_date }}
+                                {{ form.punch_date }}
 
-                                {% if form.request_date.errors %}
+                                {% if form.punch_date.errors %}
                                     <div class="text-danger small mt-1">
-                                        {{ form.request_date.errors }}
+                                        {{ form.punch_date.errors }}
                                     </div>
                                 {% endif %}
 
                                 <small class="text-muted d-block mt-1">
-                                    Attendance can be requested for today.
+                                    Attendance can be marked for today.
                                 </small>
 
                             </div>
@@ -121,7 +121,7 @@
 
                             <div class="col-12">
 
-                                <label for="{{ form.reason.id_for_label }}"
+                                <label for="{{ form.hr_reason.id_for_label }}"
                                        class="form-label fw-semibold">
 
                                     Reason
@@ -129,11 +129,11 @@
 
                                 </label>
 
-                                {{ form.reason }}
+                                {{ form.hr_reason }}
 
-                                {% if form.reason.errors %}
+                                {% if form.hr_reason.errors %}
                                     <div class="text-danger small mt-1">
-                                        {{ form.reason.errors }}
+                                        {{ form.hr_reason.errors }}
                                     </div>
                                 {% endif %}
 
@@ -159,7 +159,7 @@
 
                                 {% if form.latitude.errors or form.longitude.errors %}
                                     <div class="text-danger small mt-1 mb-2">
-                                        Location is required to submit this request.
+                                        Location is required to mark attendance.
                                     </div>
                                 {% endif %}
 
@@ -203,8 +203,8 @@
                             <a href="{% url 'attendance:my_attendance_requests' %}"
                                class="btn btn-outline-secondary">
 
-                                <i class="fas fa-times me-2"></i>
-                                Cancel
+                                <i class="fas fa-list me-2"></i>
+                                My Attendance
 
                             </a>
 

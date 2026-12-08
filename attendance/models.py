@@ -225,6 +225,8 @@ class BiometricLog(models.Model):
     # Location data
     longitude = models.FloatField(null=True, blank=True)
     latitude = models.FloatField(null=True, blank=True)
+    location_accuracy = models.FloatField(null=True, blank=True)
+    location_address = models.CharField(max_length=500, null=True, blank=True)
     
     # when hr mark holiday, it creates BiometricLog for every employee(both hr and employee) with status '0/In' , Name/Dept 'holiday_name' and no punch_time;
     holiday_name = models.CharField(max_length=150, null=True, blank=True)
