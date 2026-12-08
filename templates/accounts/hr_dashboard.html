@@ -287,11 +287,6 @@
         Next: {% if upcoming_birthdays %}{{ upcoming_birthdays.0.name }}{% else %}—{% endif %}
       </div>
     </div>
-    <div class="stat-card">
-      <div class="stat-icon red"><i class="fas fa-clock"></i></div>
-      <div class="stat-value">{{ pendingAttendanceRequests|length }}</div>
-      <div class="stat-label">Pending Approvals</div>
-    </div>
   </div>
 
   <!-- Birthday floating panel -->
@@ -343,11 +338,6 @@
           <a href="{% url 'attendance:hr_leave_requests' %}" class="action-link">
             <i class="fas fa-file-signature"></i> Leave Requests
           </a>
-           {% if pendingAttendanceRequests %}
-          <a href="{% url 'attendance:pending_attendance_requests' %}?status=pending" class="action-link pending">
-            <i class="fas fa-clock"></i> Review Pending ({{ pendingAttendanceRequests|length }})
-          </a>
-          {% endif %} 
         </div>
       </div>
     </div>

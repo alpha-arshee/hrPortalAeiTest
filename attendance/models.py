@@ -260,8 +260,7 @@ class BiometricLog(models.Model):
 
 class AttendanceRequest(models.Model):
     """
-    Employee request for attendance marking when not in office.
-    HR can approve or reject with mandatory rejection reason.
+    Employee-submitted attendance entry, recorded immediately on submission.
     """
     STATUS_CHOICES = [
         ('pending', 'Pending'),

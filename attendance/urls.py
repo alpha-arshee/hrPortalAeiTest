@@ -21,9 +21,7 @@ urlpatterns = [
     path('hr/leave/<int:leave_id>/approve/', views.approve_leave, name='approve_leave'),
     path('hr/leave/<int:leave_id>/reject/', views.reject_leave, name='reject_leave'),
     
-    # Attendance Request URLs (Employee + HR approval workflow)
+    # Employee attendance marking
     path('request/', views.request_attendance, name='request_attendance'),
     path('my_requests/', views.my_attendance_requests, name='my_attendance_requests'),
-    path('hr/pending_requests/', views.pending_attendance_requests, name='pending_attendance_requests'),
-    path('hr/review/<int:request_id>/', views.review_attendance_request, name='review_attendance_request'),
 ]

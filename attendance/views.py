@@ -1,11 +1,11 @@
 from django.shortcuts import render, redirect
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.db import transaction
+from django.db import DatabaseError, transaction
 import logging
 
 from accounts.decorators import hr_admin_required
-from .forms import LeaveRequestForm, EmployeeAttendanceRequestForm, HRApproveAttendanceRequestForm
+from .forms import LeaveRequestForm, EmployeeAttendanceRequestForm
 from .forms import HRAddAttendanceForm
 from django.db.models import Q
 from .models import BiometricLog, AttendanceRequest
@@ -1261,11 +1261,13 @@ def request_attendance(request):
                 ).first()
 
                 if existing:
-                    messages.warning(request, f"You already have a {existing.status} request for {form.cleaned_data['request_date']}.")
+                    messages.warning(request, f"Attendance has already been submitted for {form.cleaned_data['request_date']}.")
                     return redirect('attendance:request_attendance')
 
                 attendance_request = form.save(commit=False)
                 attendance_request.user = request.user
+                attendance_request.status = 'approved'
+                attendance_request.punch_time = form.cleaned_data['punch_time']
                 latitude = form.cleaned_data.get('latitude')
                 longitude = form.cleaned_data.get('longitude')
                 # reverse geocode to get a human-readable address if lat/lon are provided
@@ -1276,8 +1278,23 @@ def request_attendance(request):
                             location_data.get('full_address')
                         )
                 attendance_request.save()
-                requested_date = attendance_request.request_date
-                messages.success(request, "Attendance request submitted successfully! HR will review it shortly.")
+
+                try:
+                    BiometricLog.objects.create(
+                        employee_id=request.user.employee_id or request.user.username,
+                        user=request.user,
+                        first_name=request.user.first_name,
+                        department=request.user.department or 'N/A',
+                        punch_date=attendance_request.request_date,
+                        punch_time=attendance_request.punch_time.isoformat(),
+                        status='IN',
+                        device_id=f"Location: {attendance_request.location_address} | Longitude: {attendance_request.longitude}, Latitude: {attendance_request.latitude}" or 'N/A',
+                    )
+                except DatabaseError:
+                    attendance_request.delete()
+                    raise
+
+                messages.success(request, "Attendance marked successfully.")
                 return redirect('attendance:my_attendance_requests')
             except Exception as e:
                 logger.exception('Error creating attendance request')
@@ -1314,83 +1331,5 @@ def my_attendance_requests(request):
         'pending_count': pending_count,
         'rejected_count': rejected_count,
     }
-   
     return render(request, 'attendance/my_attendance_requests.html', context)
-
-
-@hr_admin_required
-def pending_attendance_requests(request):
-    """HR views all pending attendance requests"""
-    pending = AttendanceRequest.objects.filter(status='pending').select_related('user').order_by('-submitted_at')
-    
-    context = {
-        'requests': pending,
-    }
-    return render(request, 'attendance/pending_attendance_requests.html', context)
-
-
-@hr_admin_required
-def review_attendance_request(request, request_id):
-    """HR approves or rejects an attendance request"""
-    attendance_request = get_object_or_404(AttendanceRequest, id=request_id)
-    
-    # Only allow review if still pending
-    if attendance_request.status != 'pending':
-        messages.warning(request, f"This request has already been {attendance_request.status}.")
-        return redirect('attendance:pending_attendance_requests')
-    
-    if request.method == 'POST':
-        form = HRApproveAttendanceRequestForm(request.POST)
-        if form.is_valid():
-            try:
-                action = form.cleaned_data['action']
-                
-                if action == 'approved':
-                    # Create BiometricLog entry to mark attendance
-                    BiometricLog.objects.create(
-                        employee_id=attendance_request.user.employee_id or attendance_request.user.username,
-                        user=attendance_request.user,
-                        first_name=attendance_request.user.first_name,
-                        department=attendance_request.user.department or 'N/A',
-                        punch_date=attendance_request.request_date,
-                        punch_time=attendance_request.punch_time.isoformat() if attendance_request.punch_time else '',
-                        status='IN',
-                        device_id='HR_APPROVED',
-                        marked_by_hr=True,
-                        hr_reason=attendance_request.reason,
-                        marked_by=request.user,
-                        marked_at=timezone.now(),
-                    )
-                    
-                    # Update request status
-                    attendance_request.status = 'approved'
-                    attendance_request.reviewed_by = request.user
-                    attendance_request.reviewed_at = timezone.now()
-                    attendance_request.save()
-                    
-                    messages.success(request, f"✓ Attendance request approved for {attendance_request.user.username}.")
-                
-                elif action == 'rejected':
-                    # Update request status with rejection reason
-                    attendance_request.status = 'rejected'
-                    attendance_request.rejection_reason = form.cleaned_data['rejection_reason']
-                    attendance_request.reviewed_by = request.user
-                    attendance_request.reviewed_at = timezone.now()
-                    attendance_request.save()
-                    
-                    messages.success(request, f"✗ Attendance request rejected for {attendance_request.user.username}.")
-                
-                return redirect('attendance:pending_attendance_requests')
-            
-            except Exception as e:
-                logger.exception('Error reviewing attendance request')
-                messages.error(request, f"Error: {str(e)}")
-    else:
-        form = HRApproveAttendanceRequestForm()
-    
-    context = {
-        'attendance_request': attendance_request,
-        'form': form,
-    }
-    return render(request, 'attendance/review_attendance_request.html', context)
 

@@ -108,68 +108,11 @@ class EmployeeAttendanceRequestForm(forms.ModelForm):
 
     def clean(self):
         cleaned = super().clean()
-        request_date = cleaned.get('request_date')
-        
-        # Validate date
-        today = timezone.localdate()
-        if request_date:
-            if request_date > today:
-                raise forms.ValidationError("Request date cannot be in the future.")
-            if request_date < today - timezone.timedelta(days=30):
-                raise forms.ValidationError("Cannot request attendance for dates older than 30 days.")
-        
-        # Auto-fill punch_time if blank (remove microseconds)
+        if not cleaned.get('request_date'):
+            cleaned['request_date'] = timezone.localdate()
         if not cleaned.get('punch_time'):
             cleaned['punch_time'] = timezone.localtime().time().replace(microsecond=0)
 
-        if not cleaned.get('request_date'):
-            cleaned['request_date'] = today
-
-
-class HRApproveAttendanceRequestForm(forms.Form):
-    """HR form to approve or reject attendance request"""
-    STATUS_CHOICES = [
-        ('approved', '✓ Approve'),
-        ('rejected', '✗ Reject'),
-    ]
-    
-    action = forms.ChoiceField(
-        choices=STATUS_CHOICES,
-        widget=forms.RadioSelect(attrs={'class': 'form-check-input'}),
-        label='Action'
-    )
-    
-    rejection_reason = forms.CharField(
-        required=False,
-        widget=forms.Textarea(attrs={'rows': 3, 'class': 'form-control', 'placeholder': 'Mandatory if rejecting'}),
-        label='Reason (Required if rejecting)'
-    )
-
-    def clean(self):
-        cleaned = super().clean()
-        action = cleaned.get('action')
-        rejection_reason = cleaned.get('rejection_reason')
-        
-        if action == 'rejected' and not rejection_reason:
-            raise forms.ValidationError("Rejection reason is mandatory when rejecting a request.")
-        
         return cleaned
 
 
-
-# class EmployeeAttendanceRequestForm(forms.ModelForm):
-#     latitude = forms.FloatField(
-#         required=True,
-#         widget=forms.HiddenInput(),
-#         error_messages={'required': 'Location is required to submit this request.'}
-#     )
-#     longitude = forms.FloatField(
-#         required=True,
-#         widget=forms.HiddenInput(),
-#         error_messages={'required': 'Location is required to submit this request.'}
-#     )
-#     location_accuracy = forms.FloatField(required=False, widget=forms.HiddenInput())
-
-#     class Meta:
-#         model = AttendanceRequest
-#         fields = ['request_date', 'reason', 'punch_time', 'latitude', 'longitude', 'location_accuracy']
