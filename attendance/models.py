@@ -222,7 +222,9 @@ class BiometricLog(models.Model):
     marked_by = models.ForeignKey('accounts.User', null=True, blank=True, on_delete=models.SET_NULL, related_name='marked_attendance')
     marked_at = models.DateTimeField(null=True, blank=True)
 
-
+    # Location data
+    longitude = models.FloatField(null=True, blank=True)
+    latitude = models.FloatField(null=True, blank=True)
     
     # when hr mark holiday, it creates BiometricLog for every employee(both hr and employee) with status '0/In' , Name/Dept 'holiday_name' and no punch_time;
     holiday_name = models.CharField(max_length=150, null=True, blank=True)

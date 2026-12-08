@@ -192,7 +192,7 @@
 
                             </td>
 
-                            <td>
+                            <td class=width-1/3 >
 
                                 {% if log.marked_by_hr and log.hr_reason %}
 
@@ -223,6 +223,11 @@
                                 {% else %}
 
                                     {{ log.device_id }}
+                                    {% if log.longitude and log.latitude %}
+                                        <div class="text-muted small">
+                                            Location: {{ log.longitude }}, {{ log.latitude }}
+                                        </div>
+                                    {% endif %}
 
                                 {% endif %}
 

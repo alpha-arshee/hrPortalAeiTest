@@ -1160,89 +1160,6 @@ def edit_overtime_view(request, ot_id):
     return render(request, 'attendance/edit_overtime.html', context)
 
 
-# ============================================================================
-# ATTENDANCE REQUEST VIEWS (Employee Request + HR Approval Workflow)
-# ============================================================================
-
-# @login_required
-# def request_attendance(request):
-#     """Employee submits an attendance request"""
-#     today = timezone.localdate()
-    
-#     if request.method == 'POST':
-#         form = EmployeeAttendanceRequestForm(request.POST)
-#         if form.is_valid():
-#             try:
-#                 # Check if request already exists for this date
-#                 existing = AttendanceRequest.objects.filter(
-#                     user=request.user,
-#                     request_date=form.cleaned_data['request_date']
-#                 ).first()
-                
-#                 if existing:
-#                     messages.warning(request, f"You already have a {existing.status} request for {form.cleaned_data['request_date']}.")
-#                     return redirect('attendance:request_attendance')
-                
-#                 # Create the request
-#                 attendance_request = form.save(commit=False)
-#                 attendance_request.user = request.user
-#                 attendance_request.save()
-                
-#                 messages.success(request, "Attendance request submitted successfully! HR will review it shortly.")
-#                 return redirect('attendance:my_attendance_requests')
-#             except Exception as e:
-#                 logger.exception('Error creating attendance request')
-#                 messages.error(request, f"Error: {str(e)}")
-#     else:
-#         form = EmployeeAttendanceRequestForm()
-    
-#     context = {
-#         'form': form,
-#         'today': today,
-#     }
-#     return render(request, 'attendance/request_attendance.html', context)
-
-
-
-# @login_required
-# def request_attendance(request):
-#     """Employee submits an attendance request"""
-#     today = timezone.localdate()
-
-#     if request.method == 'POST':
-#         form = EmployeeAttendanceRequestForm(request.POST)
-#         if form.is_valid():
-#             try:
-#                 existing = AttendanceRequest.objects.filter(
-#                     user=request.user,
-#                     request_date=form.cleaned_data['request_date']
-#                 ).first()
-
-#                 if existing:
-#                     messages.warning(request, f"You already have a {existing.status} request for {form.cleaned_data['request_date']}.")
-#                     return redirect('attendance:request_attendance')
-
-#                 attendance_request = form.save(commit=False)
-#                 attendance_request.user = request.user
-#                 attendance_request.save()
-
-#                 messages.success(request, "Attendance request submitted successfully! HR will review it shortly.")
-#                 return redirect('attendance:my_attendance_requests')
-#             except Exception as e:
-#                 logger.exception('Error creating attendance request')
-#                 messages.error(request, f"Error: {str(e)}")
-#         else:
-#             # Surface location-specific error clearly if that's what failed
-#             if 'latitude' in form.errors or 'longitude' in form.errors:
-#                 messages.error(request, "Location access is required to submit an attendance request. Please enable location permission and try again.")
-#     else:
-#         form = EmployeeAttendanceRequestForm()
-
-#     context = {
-#         'form': form,
-#         'today': today,
-#     }
-#     return render(request, 'attendance/request_attendance.html', context)
 
 from attendance.utils.geocoding import reverse_geocode
 
@@ -1288,7 +1205,9 @@ def request_attendance(request):
                         punch_date=attendance_request.request_date,
                         punch_time=attendance_request.punch_time.isoformat(),
                         status='IN',
-                        device_id=f"Location: {attendance_request.location_address} | Longitude: {attendance_request.longitude}, Latitude: {attendance_request.latitude}" or 'N/A',
+                        device_id=f"Location: {attendance_request.location_address}" or 'N/A',
+                        longitude=attendance_request.longitude,
+                        latitude=attendance_request.latitude,
                     )
                 except DatabaseError:
                     attendance_request.delete()
