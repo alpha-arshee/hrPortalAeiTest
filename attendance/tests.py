@@ -4,11 +4,23 @@ from django.test import RequestFactory, SimpleTestCase
 from django.urls import reverse
 
 from accounts.models import User
+from .forms import EmployeeAttendanceRequestForm
 from .models import BiometricLog
 from .views import request_attendance
 
 
 class RequestAttendanceTests(SimpleTestCase):
+    def test_form_rejects_location_accuracy_over_100_meters(self):
+        form = EmployeeAttendanceRequestForm(data={
+            'punch_date': '2026-12-08',
+            'latitude': '12.9716',
+            'longitude': '77.5946',
+            'location_accuracy': '159',
+        })
+
+        self.assertFalse(form.is_valid())
+        self.assertIn('100 meters', form.errors['location_accuracy'][0])
+
     def test_submission_saves_attendance_directly_to_biometric_log(self):
         user = User(
             username='employee',

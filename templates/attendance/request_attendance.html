@@ -129,15 +129,17 @@
                                 {{ form.longitude }}
                                 {{ form.location_accuracy }}
 
-                                {% if form.latitude.errors or form.longitude.errors %}
+                                {% if form.latitude.errors or form.longitude.errors or form.location_accuracy.errors %}
                                     <div class="text-danger small mt-1 mb-2">
-                                        Location is required to mark attendance.
+                                        {% for error in form.latitude.errors %}{{ error }} {% endfor %}
+                                        {% for error in form.longitude.errors %}{{ error }} {% endfor %}
+                                        {% for error in form.location_accuracy.errors %}{{ error }} {% endfor %}
                                     </div>
                                 {% endif %}
 
                                 <div id="locationStatus" class="location-status location-pending">
                                     <i class="fas fa-spinner fa-spin me-2"></i>
-                                    <span>Fetching your location...</span>
+                                    <span>Fetching a location accurate to within 300 meters...</span>
                                 </div>
 
                             </div>
@@ -365,31 +367,54 @@ textarea.form-control{
 
 <script>
 document.addEventListener('DOMContentLoaded', function () {
+    const MAX_LOCATION_ACCURACY_METERS = 300;
     const latInput = document.getElementById('id_latitude');
     const lngInput = document.getElementById('id_longitude');
     const accInput = document.getElementById('id_location_accuracy');
     const statusDiv = document.getElementById('locationStatus');
     const submitBtn = document.getElementById('submitBtn');
+    let locationWatchId = null;
 
     // Hide the raw number inputs, we only show the status box
     [latInput, lngInput, accInput].forEach(el => {
         if (el) el.type = 'hidden';
     });
 
+    function stopLocationWatch() {
+        if (locationWatchId !== null) {
+            navigator.geolocation.clearWatch(locationWatchId);
+            locationWatchId = null;
+        }
+    }
+
     function setPending() {
+        stopLocationWatch();
         statusDiv.className = 'location-status location-pending';
-        statusDiv.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i><span>Fetching your location...</span>';
+        statusDiv.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i><span>Waiting for a location accurate to within 300 meters...</span>';
+        latInput.value = '';
+        lngInput.value = '';
+        accInput.value = '';
+        submitBtn.disabled = true;
+    }
+
+    function setWaitingForBetterAccuracy(accuracy) {
+        const accuracyDescription = Number.isFinite(accuracy)
+            ? `Current accuracy: ~${Math.round(accuracy)}m.`
+            : 'Waiting for a location fix.';
+        statusDiv.className = 'location-status location-pending';
+        statusDiv.innerHTML = `<i class="fas fa-spinner fa-spin me-2"></i><span>${accuracyDescription} Waiting for 100m or better; move to a clearer area if needed.</span>`;
         submitBtn.disabled = true;
     }
 
     function setSuccess(accuracy) {
         statusDiv.className = 'location-status location-success';
-        const acc = accuracy ? ` (accuracy: ~${Math.round(accuracy)}m)` : '';
+        const acc = ` (accuracy: ~${Math.round(accuracy)}m)`;
         statusDiv.innerHTML = `<i class="fas fa-circle-check me-2"></i><span>Location captured successfully${acc}.</span>`;
         submitBtn.disabled = false;
     }
 
     function setError(message) {
+        stopLocationWatch();
         statusDiv.className = 'location-status location-error';
         statusDiv.innerHTML = `<i class="fas fa-triangle-exclamation me-2"></i><span>${message}</span>
             <button type="button" class="btn btn-sm btn-outline-danger btn-retry">Retry</button>`;
@@ -407,31 +432,28 @@ document.addEventListener('DOMContentLoaded', function () {
 
         setPending();
 
-        navigator.geolocation.getCurrentPosition(
+        locationWatchId = navigator.geolocation.watchPosition(
             (position) => {
+                const accuracy = position.coords.accuracy;
+                if (!Number.isFinite(accuracy) || accuracy > MAX_LOCATION_ACCURACY_METERS) {
+                    setWaitingForBetterAccuracy(accuracy);
+                    return;
+                }
+
                 latInput.value = position.coords.latitude;
                 lngInput.value = position.coords.longitude;
-                accInput.value = position.coords.accuracy;
-                setSuccess(position.coords.accuracy);
+                accInput.value = accuracy;
+                stopLocationWatch();
+                setSuccess(accuracy);
             },
             (error) => {
-                let msg = '';
-                switch (error.code) {
-                    case error.PERMISSION_DENIED:
-                        msg = 'Location permission denied. Please enable location access in your browser settings, then click Retry.';
-                        break;
-                    case error.POSITION_UNAVAILABLE:
-                        msg = 'Location unavailable. Please check your device settings and try again.';
-                        break;
-                    case error.TIMEOUT:
-                        msg = 'Location request timed out. Please try again.';
-                        break;
-                    default:
-                        msg = 'Could not get your location. Please try again.';
+                if (error.code === error.PERMISSION_DENIED) {
+                    setError('Location permission denied. Please enable location access in your browser settings, then click Retry.');
+                    return;
                 }
-                setError(msg);
+                setWaitingForBetterAccuracy(null);
             },
-            { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+            { enableHighAccuracy: true, maximumAge: 0 }
         );
     }
 
@@ -439,11 +461,14 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // Safety net: block submit if lat/lng somehow empty (e.g. JS re-run edge cases)
     document.getElementById('attendanceForm').addEventListener('submit', function (e) {
-        if (!latInput.value || !lngInput.value) {
+        const accuracy = Number(accInput.value);
+        if (!latInput.value || !lngInput.value || !Number.isFinite(accuracy) || accuracy > MAX_LOCATION_ACCURACY_METERS) {
             e.preventDefault();
-            setError('Location is required. Please allow location access before submitting.');
+            setError('Location accuracy must be 300m or better before submitting.');
         }
     });
+
+    window.addEventListener('pagehide', stopLocationWatch);
 });
 </script>
 

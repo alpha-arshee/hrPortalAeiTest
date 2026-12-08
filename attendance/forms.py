@@ -92,7 +92,11 @@ class EmployeeAttendanceRequestForm(forms.ModelForm):
         widget=forms.HiddenInput(),
         error_messages={'required': 'Location is required to mark attendance.'}
     )
-    location_accuracy = forms.FloatField(required=False, widget=forms.HiddenInput())
+    location_accuracy = forms.FloatField(
+        required=True,
+        widget=forms.HiddenInput(),
+        error_messages={'required': 'Location accuracy is required.'}
+    )
 
     class Meta:
         model = BiometricLog
@@ -109,6 +113,13 @@ class EmployeeAttendanceRequestForm(forms.ModelForm):
             cleaned['punch_date'] = timezone.localdate()
         if not cleaned.get('punch_time'):
             cleaned['punch_time'] = timezone.localtime().time().replace(microsecond=0)
+
+        accuracy = cleaned.get('location_accuracy')
+        if accuracy is not None and not 0 <= accuracy <= 100:
+            self.add_error(
+                'location_accuracy',
+                'Location must be accurate to within 100 meters. Please try again.',
+            )
 
         return cleaned
 
