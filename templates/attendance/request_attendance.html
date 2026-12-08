@@ -402,7 +402,7 @@ document.addEventListener('DOMContentLoaded', function () {
             ? `Current accuracy: ~${Math.round(accuracy)}m.`
             : 'Waiting for a location fix.';
         statusDiv.className = 'location-status location-pending';
-        statusDiv.innerHTML = `<i class="fas fa-spinner fa-spin me-2"></i><span>${accuracyDescription} Waiting for 100m or better; move to a clearer area if needed.</span>`;
+        statusDiv.innerHTML = `<i class="fas fa-spinner fa-spin me-2"></i><span>${accuracyDescription} Waiting for 300m or better; move to a clearer area if needed.</span>`;
         submitBtn.disabled = true;
     }
 
