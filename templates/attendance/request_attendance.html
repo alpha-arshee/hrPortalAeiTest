@@ -68,24 +68,14 @@
 
                             <div class="col-12">
 
-                                <label for="{{ form.punch_date.id_for_label }}"
-                                       class="form-label fw-semibold">
-
+                                <span class="form-label fw-semibold">
                                     Attendance Date
-                                    <span class="text-danger">*</span>
+                                </span>
 
-                                </label>
-
-                                {{ form.punch_date }}
-
-                                {% if form.punch_date.errors %}
-                                    <div class="text-danger small mt-1">
-                                        {{ form.punch_date.errors }}
-                                    </div>
-                                {% endif %}
+                                <p class="form-control bg-light mb-0">{{ today|date:"d M Y" }}</p>
 
                                 <small class="text-muted d-block mt-1">
-                                    Attendance can be marked for today.
+                                    Today's date is applied automatically.
                                 </small>
 
                             </div>

@@ -1,3 +1,4 @@
+from datetime import date
 from unittest.mock import patch
 
 from django.test import RequestFactory, SimpleTestCase
@@ -12,12 +13,12 @@ from .views import request_attendance
 class RequestAttendanceTests(SimpleTestCase):
     def test_form_rejects_location_accuracy_over_100_meters(self):
         form = EmployeeAttendanceRequestForm(data={
-            'punch_date': '2026-12-08',
             'latitude': '12.9716',
             'longitude': '77.5946',
             'location_accuracy': '159',
         })
 
+        self.assertNotIn('punch_date', form.fields)
         self.assertFalse(form.is_valid())
         self.assertIn('100 meters', form.errors['location_accuracy'][0])
 
@@ -31,7 +32,7 @@ class RequestAttendanceTests(SimpleTestCase):
         request = RequestFactory().post(
             reverse('attendance:request_attendance'),
             {
-                'punch_date': '2026-12-08',
+                'punch_date': '2026-12-01',
                 'punch_time': '',
                 'latitude': '12.9716',
                 'longitude': '77.5946',
@@ -45,6 +46,7 @@ class RequestAttendanceTests(SimpleTestCase):
             patch.object(BiometricLog, 'save', autospec=True) as save_log,
             patch('attendance.views.reverse_geocode', return_value=None),
             patch('attendance.views.messages.success'),
+            patch('attendance.views.timezone.localdate', return_value=date(2026, 12, 8)),
         ):
             filter_logs.return_value.first.return_value = None
             response = request_attendance(request)

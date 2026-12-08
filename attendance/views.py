@@ -1175,12 +1175,12 @@ def request_attendance(request):
                 employee_id = request.user.employee_id or request.user.username
                 existing = BiometricLog.objects.filter(
                     employee_id=employee_id,
-                    punch_date=form.cleaned_data['punch_date'],
+                    punch_date=today,
                     status='IN',
                 ).first()
 
                 if existing:
-                    messages.warning(request, f"Attendance has already been marked for {form.cleaned_data['punch_date']}.")
+                    messages.warning(request, f"Attendance has already been marked for {today}.")
                     return redirect('attendance:request_attendance')
 
                 attendance_log = form.save(commit=False)
@@ -1188,6 +1188,7 @@ def request_attendance(request):
                 attendance_log.employee_id = employee_id
                 attendance_log.first_name = request.user.first_name
                 attendance_log.department = request.user.department or 'N/A'
+                attendance_log.punch_date = today
                 attendance_log.status = 'IN'
                 attendance_log.device_id = 'EMPLOYEE_REQUEST'
                 attendance_log.punch_time = form.cleaned_data['punch_time'].isoformat()
@@ -1215,7 +1216,6 @@ def request_attendance(request):
     context = {
         'form': form,
         'today': today,
-        'request_date': form.cleaned_data.get('punch_date') if form.is_bound else today,
     }
     return render(request, 'attendance/request_attendance.html', context)
 

@@ -77,11 +77,6 @@ class EmployeeAttendanceRequestForm(forms.ModelForm):
         widget=forms.TimeInput(attrs={'type': 'time', 'class': 'form-control'}),
         help_text='Optional: Leave blank to use current time'
     )
-    punch_date = forms.DateField(
-        required=False,
-        widget=forms.DateInput(attrs={'type': 'date', 'class': 'form-control'}),
-        help_text='Optional: Leave blank to use current date'
-    )
     latitude = forms.FloatField(
         required=True,
         widget=forms.HiddenInput(),
@@ -101,26 +96,20 @@ class EmployeeAttendanceRequestForm(forms.ModelForm):
     class Meta:
         model = BiometricLog
         fields = [
-            'punch_date', 'punch_time', 'latitude', 'longitude', 'location_accuracy',
+            'punch_time', 'latitude', 'longitude', 'location_accuracy',
         ]
-        widgets = {
-            'punch_date': forms.DateInput(attrs={'type': 'date', 'class': 'form-control'}),
-        }
 
     def clean(self):
         cleaned = super().clean()
-        if not cleaned.get('punch_date'):
-            cleaned['punch_date'] = timezone.localdate()
         if not cleaned.get('punch_time'):
             cleaned['punch_time'] = timezone.localtime().time().replace(microsecond=0)
 
         accuracy = cleaned.get('location_accuracy')
-        if accuracy is not None and not 0 <= accuracy <= 100:
+        if accuracy is not None and not 0 <= accuracy <= 300:
             self.add_error(
                 'location_accuracy',
-                'Location must be accurate to within 100 meters. Please try again.',
+                'Location must be accurate to within 300 meters. Please try again.',
             )
 
         return cleaned
-
 
