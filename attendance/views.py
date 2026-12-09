@@ -1,6 +1,7 @@
 from django.shortcuts import render, redirect
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.core.paginator import Paginator
 from django.db import transaction
 import logging
 
@@ -397,7 +398,19 @@ def reject_leave(request, leave_id):
 @login_required
 @hr_admin_required
 def hr_biometric_logs_view(request):
-    logs = BiometricLog.objects.all().order_by('-punch_date', '-punch_time')
+    logs = BiometricLog.objects.all().order_by('-punch_date', '-punch_time', '-pk')
+    selected_month = request.GET.get('month', '')
+    if selected_month:
+        try:
+            year, month = (int(part) for part in selected_month.split('-'))
+            month_start = date(year, month, 1)
+            next_month = date(year + (month == 12), month % 12 + 1, 1)
+            logs = logs.filter(punch_date__gte=month_start, punch_date__lt=next_month)
+        except (ValueError, TypeError):
+            messages.error(request, 'Please select a valid month.')
+            selected_month = ''
+
+    page_obj = Paginator(logs, 50).get_page(request.GET.get('page'))
 
     today = date.today()
     # number of unique employees who have an IN record today
@@ -419,7 +432,9 @@ def hr_biometric_logs_view(request):
     
     
     context = {
-        'logs': logs,
+        'logs': page_obj.object_list,
+        'page_obj': page_obj,
+        'selected_month': selected_month,
         # 'total_employees': total_employees,
         'present_today': present_today,
         'on_leave':on_leave,
