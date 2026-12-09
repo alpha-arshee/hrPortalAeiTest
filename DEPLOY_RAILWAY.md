@@ -23,6 +23,8 @@ Steps
    - `DB_NAME` — database name
    - `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS`
    - Optional security flags: `SECURE_SSL_REDIRECT=True`, `SESSION_COOKIE_SECURE=True`, `CSRF_COOKIE_SECURE=True`
+   - `CSRF_TRUSTED_ORIGINS` — comma-separated full origins used to access the site, including the scheme (for example, `https://your-domain.com,https://your-service.up.railway.app`). Do not include URL paths.
+   - `USE_X_FORWARDED_PROTO=True` when Railway terminates HTTPS before forwarding requests to Django, so Django recognizes the original HTTPS scheme.
 
 5. Railway and MongoDB
 - If you use MongoDB Atlas, configure network access (allow Railway IPs or 0.0.0.0/0 for testing) and create a DB user. Use that URI in `MONGODB_HOST`.
@@ -51,5 +53,6 @@ Troubleshooting
   ```bash
   pip freeze > requirements.txt
   ```
+- If POST requests return intermittent CSRF 403 errors, use one canonical HTTPS hostname, add each browser-facing origin to `CSRF_TRUSTED_ORIGINS`, and confirm all deployed instances use the same `SECRET_KEY`. After changing these variables, restart/redeploy the service and reload open forms.
 
 That's it — tell me if you want me to add a GitHub Actions workflow to automatically build and push Docker images to a registry that Railway can pull from, or I can create a `railway.json` if you prefer the Railway CLI route.
