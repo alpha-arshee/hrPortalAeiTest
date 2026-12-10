@@ -1,10 +1,10 @@
-{% extends 'base.html' %}
+{% extends user.is_employee|yesno:"accounts/employee_base.html,base.html" %}
 
 {% block title %}My Payroll{% endblock %}
 
 {% block content %}
 
-<div class="container-fluid py-4">
+<div class="container-fluid py-4{% if user.is_employee %} user-payroll-page{% endif %}">
 
     <!-- Page Header -->
     <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center mb-4">
@@ -256,7 +256,7 @@
 
             <div class="table-responsive">
 
-                <table class="table table-hover align-middle mb-0">
+                <table class="table table-hover align-middle mb-0" data-employee-table>
 
                     <thead class="table-light">
 
@@ -476,6 +476,18 @@
     justify-content: center;
 
     font-size: 28px;
+}
+
+.employee-shell.employee-dark-mode .employee-content .user-payroll-page .card-header.bg-white {
+    border-color: var(--employee-border);
+    background-color: var(--employee-surface) !important;
+    color: var(--employee-text);
+}
+
+.employee-shell.employee-dark-mode .employee-content .user-payroll-page .card-header.bg-white .badge.bg-light {
+    border-color: var(--employee-border) !important;
+    background-color: #34354b !important;
+    color: var(--employee-text) !important;
 }
 
 @media (max-width: 576px) {

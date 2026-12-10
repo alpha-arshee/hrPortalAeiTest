@@ -1,4 +1,4 @@
-{% extends 'base.html' %}
+{% extends 'accounts/employee_base.html' %}
 
 {% block title %}Dashboard - AEI HR System{% endblock %}
 
@@ -321,171 +321,1352 @@
             text-align: left;
         }
     }
+
+    .employee-dashboard {
+        --dashboard-ink: #17233c;
+        --dashboard-muted: #74809a;
+        --dashboard-border: #e8edf5;
+        --dashboard-blue: #2878e5;
+        max-width: 1440px;
+        margin: 0 auto;
+        padding: 28px clamp(16px, 3vw, 42px) 48px;
+        color: var(--dashboard-ink);
+    }
+
+    .dashboard-hero {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+        overflow: hidden;
+        margin-bottom: 22px;
+        padding: clamp(24px, 4vw, 40px);
+        border: 1px solid #dfeaff;
+        border-radius: 20px;
+        background: linear-gradient(115deg, #f1f7ff 0%, #f8faff 55%, #edf3ff 100%);
+    }
+
+    .dashboard-hero::after {
+        position: absolute;
+        top: -110px;
+        right: 12%;
+        width: 260px;
+        height: 260px;
+        border: 1px solid rgba(40, 120, 229, 0.1);
+        border-radius: 50%;
+        box-shadow: 0 0 0 28px rgba(40, 120, 229, 0.035), 0 0 0 58px rgba(40, 120, 229, 0.025);
+        content: "";
+        pointer-events: none;
+    }
+
+    .dashboard-eyebrow {
+        margin: 0 0 8px;
+        color: var(--dashboard-blue);
+        font-size: 0.72rem;
+        font-weight: 800;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+    }
+
+    .dashboard-hero h1 {
+        margin: 0;
+        color: var(--dashboard-ink);
+        font-size: clamp(1.55rem, 3vw, 2.15rem);
+        font-weight: 750;
+        letter-spacing: -0.04em;
+    }
+
+    .dashboard-hero p:last-child {
+        margin: 8px 0 0;
+        color: var(--dashboard-muted);
+        font-size: 0.95rem;
+    }
+
+    .dashboard-hero .btn-action {
+        z-index: 1;
+        flex: 0 0 auto;
+        min-height: 44px;
+        padding: 11px 18px;
+        border-radius: 10px;
+        box-shadow: 0 6px 16px rgba(40, 120, 229, 0.18);
+    }
+
+    .employee-dashboard .stat-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+        margin-bottom: 20px;
+    }
+
+    .employee-dashboard .stat-card {
+        position: relative;
+        min-height: 112px;
+        padding: 19px 20px;
+        border-color: var(--dashboard-border);
+        border-radius: 14px;
+        text-align: left;
+        box-shadow: 0 2px 8px rgba(25, 45, 80, 0.025);
+    }
+
+    .employee-dashboard .stat-card:hover {
+        transform: translateY(-2px);
+        border-color: #c9dcfb;
+        box-shadow: 0 10px 24px rgba(25, 68, 130, 0.08);
+    }
+
+    .stat-label {
+        margin-top: 0;
+        color: var(--dashboard-muted);
+        font-size: 0.72rem;
+        letter-spacing: 0.08em;
+    }
+
+    .stat-value {
+        overflow-wrap: anywhere;
+        margin-top: 10px;
+        color: var(--dashboard-ink);
+        font-size: clamp(1rem, 1.7vw, 1.3rem);
+        line-height: 1.25;
+    }
+
+    .employee-dashboard .grid-2 {
+        grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+        gap: 18px;
+        margin-bottom: 18px;
+    }
+
+    .employee-dashboard .card {
+        overflow: hidden;
+        height: 100%;
+        border: 1px solid var(--dashboard-border);
+        border-radius: 15px;
+        box-shadow: 0 4px 14px rgba(25, 45, 80, 0.035);
+    }
+
+    .employee-dashboard .card-header {
+        padding: 17px 20px;
+        border-bottom: 1px solid var(--dashboard-border);
+        background: #fff;
+        color: var(--dashboard-ink);
+        font-size: 0.96rem;
+        font-weight: 750;
+    }
+
+    .employee-dashboard .card-header i {
+        color: var(--dashboard-blue) !important;
+    }
+
+    .employee-dashboard .card-body-compact {
+        padding: 18px 22px;
+    }
+
+    .profile-section {
+        padding: 24px;
+    }
+
+    .avatar-large,
+    .avatar-large-fallback {
+        width: 88px;
+        height: 88px;
+        margin-bottom: 14px;
+        border: 4px solid #edf4ff;
+        box-shadow: 0 0 0 1px #dce9fc;
+    }
+
+    .avatar-large-fallback {
+        background: linear-gradient(145deg, #3988ed, #6558d9);
+    }
+
+    .profile-name {
+        margin-bottom: 5px;
+        color: var(--dashboard-ink);
+        font-size: 1.2rem;
+    }
+
+    .profile-role {
+        margin-bottom: 12px;
+        color: var(--dashboard-muted);
+    }
+
+    .employee-dashboard .badge {
+        padding: 6px 10px;
+        border-radius: 20px;
+        font-size: 0.68rem;
+    }
+
+    .info-row {
+        gap: 16px;
+        padding: 13px 0;
+        border-color: #eef1f6;
+    }
+
+    .info-label {
+        color: var(--dashboard-muted);
+        font-size: 0.82rem;
+    }
+
+    .info-value {
+        overflow-wrap: anywhere;
+        color: var(--dashboard-ink);
+        font-size: 0.88rem;
+    }
+
+    .employee-dashboard .action-buttons {
+        gap: 10px;
+        margin-top: 18px;
+    }
+
+    .employee-dashboard .btn-action {
+        min-height: 42px;
+        padding: 10px 12px;
+        border-radius: 9px;
+    }
+
+    .employee-dashboard .btn-action-primary {
+        background: var(--dashboard-blue);
+    }
+
+    .employee-dashboard .btn-action-primary:hover {
+        background: #1767d3;
+        color: #fff;
+    }
+
+    .employee-dashboard .btn-action-secondary {
+        border-color: var(--dashboard-border);
+        background: #fff;
+        color: #46536b;
+    }
+
+    .employee-dashboard .btn-action-secondary:hover {
+        background: #f5f8fc;
+    }
+
+    .employee-dashboard .skill-tag {
+        padding: 6px 11px;
+        border: 1px solid #dceaff;
+        border-radius: 20px;
+        background: #f2f7ff;
+        color: #2868bd;
+    }
+
+    .employee-dashboard .activity-item {
+        padding: 14px 0;
+        border-color: #eef1f6;
+    }
+
+    .employee-dashboard .activity-icon {
+        width: 38px;
+        height: 38px;
+        background: #edf4ff;
+        color: var(--dashboard-blue);
+    }
+
+    .employee-dashboard .activity-time {
+        color: #34425d;
+        font-size: 0.86rem;
+    }
+
+    .employee-dashboard .activity-ip {
+        color: var(--dashboard-muted);
+    }
+
+    .employee-dashboard .warning-alert {
+        margin: 0 0 18px;
+        border: 1px solid #f5dda4;
+        border-left: 4px solid #e6a323;
+        border-radius: 12px;
+    }
+
+    .employee-dashboard .empty-state {
+        padding: 30px 16px;
+    }
+
+    @media (max-width: 900px) {
+        .employee-dashboard .stat-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .employee-dashboard .grid-2 {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 575.98px) {
+        .employee-dashboard {
+            padding-top: 18px;
+        }
+
+        .dashboard-hero {
+            align-items: flex-start;
+            flex-direction: column;
+            gap: 18px;
+            border-radius: 15px;
+        }
+
+        .dashboard-hero .btn-action {
+            width: 100%;
+        }
+
+        .employee-dashboard .stat-grid {
+            gap: 10px;
+        }
+
+        .employee-dashboard .stat-card {
+            min-height: 96px;
+            padding: 15px;
+        }
+
+        .employee-dashboard .action-buttons {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .employee-dashboard {
+        --dashboard-ink: #566a7f;
+        --dashboard-muted: #8592a3;
+        --dashboard-border: #e4e6e8;
+        --dashboard-blue: #696cff;
+        max-width: 1540px;
+        min-height: calc(100vh - 120px);
+        padding: 28px clamp(16px, 2.5vw, 36px) 48px;
+        background: #f5f5f9;
+        color: var(--dashboard-ink);
+    }
+
+    .dashboard-titlebar {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 20px;
+    }
+
+    .dashboard-titlebar h1 {
+        margin: 0;
+        color: #566a7f;
+        font-size: 1.45rem;
+        font-weight: 600;
+        letter-spacing: 0;
+    }
+
+    .dashboard-breadcrumb {
+        margin: 5px 0 0;
+        color: #a1acb8;
+        font-size: 0.82rem;
+    }
+
+    .dashboard-breadcrumb i {
+        margin: 0 7px;
+        font-size: 0.65rem;
+    }
+
+    .dashboard-date-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px;
+        border: 1px solid #e8e8f7;
+        border-radius: 8px;
+        background: #fff;
+        color: #74809a;
+        font-size: 0.78rem;
+        white-space: nowrap;
+    }
+
+    .dashboard-date-pill i {
+        color: #696cff;
+    }
+
+    .dashboard-hero {
+        margin-bottom: 22px;
+        padding: 24px 28px;
+        border: 0;
+        border-radius: 0.5rem;
+        background: linear-gradient(110deg, #fff 0%, #fbfaff 68%, #f0efff 100%);
+        box-shadow: 0 2px 6px rgba(67, 89, 113, 0.12);
+    }
+
+    .dashboard-hero .btn-action {
+        box-shadow: 0 2px 4px rgba(105, 108, 255, 0.25);
+    }
+
+    .dashboard-hero::after {
+        display: none;
+    }
+
+    .dashboard-eyebrow {
+        color: #a1acb8;
+        font-size: 0.75rem;
+        letter-spacing: 0.08em;
+    }
+
+    .dashboard-hero h2 {
+        margin: 0;
+        color: #566a7f;
+        font-size: 1.45rem;
+        font-weight: 600;
+        letter-spacing: 0;
+    }
+
+    .dashboard-hero p:last-child {
+        margin-top: 6px;
+        color: #8592a3;
+        font-size: 0.9rem;
+    }
+
+    .employee-dashboard .stat-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 18px;
+        margin-bottom: 22px;
+    }
+
+    .employee-dashboard .stat-card {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        min-width: 0;
+        min-height: 100px;
+        padding: 18px;
+        border: 0;
+        border-radius: 0.5rem;
+        background: #fff;
+        text-align: left;
+        box-shadow: 0 2px 6px rgba(67, 89, 113, 0.12);
+    }
+
+    .employee-dashboard .stat-card:hover {
+        border: 0;
+        box-shadow: 0 4px 12px rgba(67, 89, 113, 0.18);
+        transform: translateY(-2px);
+    }
+
+    .stat-icon {
+        display: grid;
+        width: 44px;
+        height: 44px;
+        flex: 0 0 44px;
+        place-items: center;
+        border-radius: 0.5rem;
+        background: rgba(105, 108, 255, 0.12);
+        color: #696cff;
+        font-size: 1.05rem;
+    }
+
+    .stat-copy {
+        min-width: 0;
+    }
+
+    .employee-dashboard .stat-label {
+        margin: 0;
+        color: #8592a3;
+        font-size: 0.78rem;
+        font-weight: 400;
+        letter-spacing: 0;
+        text-transform: none;
+    }
+
+    .employee-dashboard .stat-value {
+        overflow-wrap: anywhere;
+        margin-top: 5px;
+        color: #566a7f;
+        font-size: 1.1rem;
+        font-weight: 600;
+        line-height: 1.25;
+    }
+
+    .employee-dashboard .grid-2 {
+        grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+        gap: 18px;
+        margin-bottom: 18px;
+    }
+
+    .employee-dashboard .card {
+        border: 0;
+        border-radius: 0.5rem;
+        background: #fff;
+        box-shadow: 0 2px 6px rgba(67, 89, 113, 0.12);
+    }
+
+    .employee-dashboard .card-header {
+        padding: 18px 22px;
+        border-bottom: 1px solid #f0f1f3;
+        color: #566a7f;
+        font-size: 0.95rem;
+        font-weight: 600;
+    }
+
+    .employee-dashboard .card-header i {
+        color: #696cff !important;
+    }
+
+    .employee-dashboard .card-body-compact {
+        padding: 18px 22px;
+    }
+
+    .employee-dashboard .profile-section {
+        padding: 22px;
+    }
+
+    .employee-dashboard .avatar-large,
+    .employee-dashboard .avatar-large-fallback {
+        width: 76px;
+        height: 76px;
+        border: 3px solid rgba(105, 108, 255, 0.15);
+        box-shadow: none;
+    }
+
+    .employee-dashboard .avatar-large-fallback {
+        background: #696cff;
+    }
+
+    .employee-dashboard .profile-name {
+        color: #566a7f;
+        font-size: 1.05rem;
+    }
+
+    .employee-dashboard .profile-role {
+        color: #8592a3;
+    }
+
+    .employee-dashboard .badge {
+        border-radius: 0.375rem;
+        font-weight: 600;
+        letter-spacing: 0;
+    }
+
+    .employee-dashboard .info-row {
+        border-color: #f0f1f3;
+    }
+
+    .employee-dashboard .info-label {
+        color: #8592a3;
+    }
+
+    .employee-dashboard .info-value {
+        color: #566a7f;
+    }
+
+    .employee-dashboard .btn-action {
+        min-height: 40px;
+        border-radius: 0.375rem;
+        font-size: 0.82rem;
+        font-weight: 500;
+    }
+
+    .employee-dashboard .btn-action-primary {
+        background: #696cff;
+        color: #fff;
+    }
+
+    .employee-dashboard .btn-action-primary:hover {
+        background: #5f61e6;
+        color: #fff;
+    }
+
+    .employee-dashboard .btn-action-secondary {
+        border-color: #e4e6e8;
+        background: #fff;
+        color: #566a7f;
+    }
+
+    .employee-dashboard .btn-action-secondary:hover {
+        background: #f5f5f9;
+    }
+
+    .employee-dashboard .activity-item {
+        border-color: #f0f1f3;
+    }
+
+    .employee-dashboard .activity-icon {
+        background: rgba(105, 108, 255, 0.12);
+        color: #696cff;
+    }
+
+    .employee-dashboard .activity-time {
+        color: #566a7f;
+    }
+
+    .employee-dashboard .activity-ip {
+        color: #8592a3;
+    }
+
+    .dashboard-quick-links {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .dashboard-quick-link {
+        display: flex;
+        min-width: 0;
+        align-items: center;
+        gap: 10px;
+        padding: 11px 10px;
+        border: 1px solid #eef0f5;
+        border-radius: 9px;
+        background: #fff;
+        color: #566a7f;
+        text-decoration: none;
+        transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+    }
+
+    .dashboard-quick-link:hover {
+        transform: translateY(-2px);
+        border-color: rgba(105, 108, 255, 0.35);
+        box-shadow: 0 5px 14px rgba(67, 89, 113, 0.09);
+        color: #696cff;
+    }
+
+    .dashboard-quick-link-icon {
+        display: grid;
+        width: 36px;
+        height: 36px;
+        flex: 0 0 36px;
+        place-items: center;
+        border-radius: 8px;
+        background: rgba(105, 108, 255, 0.1);
+        color: #696cff;
+    }
+
+    .dashboard-quick-link-copy {
+        display: flex;
+        min-width: 0;
+        flex-direction: column;
+    }
+
+    .dashboard-quick-link-copy strong {
+        overflow: hidden;
+        color: #566a7f;
+        font-size: 0.78rem;
+        font-weight: 600;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .dashboard-quick-link-copy small {
+        overflow: hidden;
+        margin-top: 2px;
+        color: #8592a3;
+        font-size: 0.67rem;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .dashboard-quick-link-arrow {
+        margin-left: auto;
+        color: #a1acb8;
+        font-size: 0.65rem;
+    }
+
+    .dashboard-quick-link:hover .dashboard-quick-link-arrow {
+        color: #696cff;
+    }
+
+    .dashboard-quick-footer {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 16px;
+        margin-top: 14px;
+        padding-top: 12px;
+        border-top: 1px solid #f0f1f3;
+    }
+
+    .dashboard-quick-footer a {
+        color: #74809a;
+        font-size: 0.75rem;
+        text-decoration: none;
+    }
+
+    .dashboard-quick-footer a:hover {
+        color: #696cff;
+    }
+
+    .employee-dashboard .skill-tag {
+        border-color: rgba(105, 108, 255, 0.16);
+        background: rgba(105, 108, 255, 0.08);
+        color: #696cff;
+    }
+
+    .employee-dashboard .warning-alert {
+        border-radius: 0.5rem;
+        box-shadow: 0 2px 6px rgba(67, 89, 113, 0.08);
+    }
+
+    @media (max-width: 1199px) {
+        .employee-dashboard .stat-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 900px) {
+        .employee-dashboard .stat-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .employee-dashboard .grid-2 {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 575.98px) {
+        .employee-dashboard {
+            padding: 18px 14px 32px;
+        }
+
+        .dashboard-titlebar h1 {
+            font-size: 1.25rem;
+        }
+
+        .dashboard-titlebar {
+            align-items: center;
+        }
+
+        .dashboard-hero {
+            padding: 20px;
+        }
+
+        .dashboard-hero h2 {
+            font-size: 1.2rem;
+        }
+
+        .employee-dashboard .stat-grid {
+            gap: 12px;
+        }
+
+        .employee-dashboard .stat-card {
+            min-height: 88px;
+            padding: 12px;
+        }
+
+        .stat-icon {
+            width: 38px;
+            height: 38px;
+            flex-basis: 38px;
+            font-size: 0.9rem;
+        }
+
+        .dashboard-date-pill {
+            padding: 7px 9px;
+            font-size: 0.7rem;
+        }
+
+        .dashboard-quick-links {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .employee-dark-mode .employee-dashboard .dashboard-date-pill,
+    .employee-dark-mode .employee-dashboard .dashboard-hero,
+    .employee-dark-mode .employee-dashboard .dashboard-quick-link {
+        border-color: var(--employee-border);
+        background: var(--employee-surface);
+        color: var(--employee-text);
+    }
+
+    .employee-dark-mode .employee-dashboard .dashboard-quick-link-copy strong {
+        color: var(--employee-text);
+    }
+
+    .employee-dark-mode .employee-dashboard .dashboard-quick-link-copy small {
+        color: var(--employee-muted);
+    }
+
+    .dashboard-insights {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+        margin-bottom: 20px;
+    }
+
+    .dashboard-insight-card {
+        min-width: 0;
+        min-height: 220px;
+        padding: 18px;
+    }
+
+    .dashboard-insight-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 18px;
+    }
+
+    .dashboard-insight-title {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        color: #566a7f;
+        font-size: 0.88rem;
+        font-weight: 650;
+    }
+
+    .dashboard-insight-icon {
+        display: grid;
+        width: 34px;
+        height: 34px;
+        flex: 0 0 34px;
+        place-items: center;
+        border-radius: 8px;
+        background: rgba(105, 108, 255, 0.1);
+        color: #696cff;
+    }
+
+    .dashboard-insight-caption {
+        margin: 4px 0 0 43px;
+        color: #9aa5b1;
+        font-size: 0.7rem;
+    }
+
+    .dashboard-insight-value {
+        margin: 0 0 5px;
+        color: #566a7f;
+        font-size: 2rem;
+        font-weight: 700;
+        letter-spacing: -0.04em;
+        line-height: 1;
+    }
+
+    .dashboard-insight-value small {
+        color: #8592a3;
+        font-size: 0.8rem;
+        font-weight: 500;
+        letter-spacing: 0;
+    }
+
+    .dashboard-insight-meta {
+        color: #8592a3;
+        font-size: 0.75rem;
+        line-height: 1.5;
+    }
+
+    .dashboard-insight-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-top: 16px;
+        padding-top: 12px;
+        border-top: 1px solid #f0f1f3;
+    }
+
+    .dashboard-insight-footer a {
+        color: #696cff;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .dashboard-insight-footer a:hover {
+        color: #5f61e6;
+    }
+
+    .dashboard-leave-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-top: 12px;
+    }
+
+    .dashboard-leave-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        color: #566a7f;
+        font-size: 0.72rem;
+    }
+
+    .dashboard-leave-item > span:first-child {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .dashboard-leave-item small {
+        flex: 0 0 auto;
+        color: #9aa5b1;
+        font-size: 0.67rem;
+    }
+
+    .dashboard-mini-badge {
+        flex: 0 0 auto;
+        padding: 3px 7px;
+        border-radius: 5px;
+        font-size: 0.62rem;
+        font-weight: 650;
+        text-transform: capitalize;
+    }
+
+    .dashboard-mini-badge.pending {
+        background: #fff3d6;
+        color: #9a6700;
+    }
+
+    .dashboard-mini-badge.approved {
+        background: #e4f7ed;
+        color: #16834a;
+    }
+
+    .dashboard-mini-badge.rejected {
+        background: #ffe8e5;
+        color: #c9372c;
+    }
+
+    .dashboard-mini-badge.neutral {
+        background: rgba(105, 108, 255, 0.1);
+        color: #5f61e6;
+    }
+
+    .dashboard-payroll-period {
+        margin: 0 0 10px;
+        color: #566a7f;
+        font-size: 1.2rem;
+        font-weight: 650;
+    }
+
+    .employee-dark-mode .dashboard-insight-title,
+    .employee-dark-mode .dashboard-insight-value,
+    .employee-dark-mode .dashboard-leave-item,
+    .employee-dark-mode .dashboard-payroll-period {
+        color: var(--employee-text);
+    }
+
+    .employee-dark-mode .dashboard-insight-meta,
+    .employee-dark-mode .dashboard-insight-caption,
+    .employee-dark-mode .dashboard-insight-value small,
+    .employee-dark-mode .dashboard-leave-item small {
+        color: var(--employee-muted);
+    }
+
+    .employee-dark-mode .dashboard-insight-footer {
+        border-color: var(--employee-border);
+    }
+
+    @media (max-width: 1199px) {
+        .dashboard-insights {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .dashboard-insight-card:last-child {
+            grid-column: 1 / -1;
+        }
+
+        .dashboard-insight-card {
+            min-height: 0;
+        }
+    }
+
+    @media (max-width: 900px) {
+        .dashboard-insights {
+            grid-template-columns: 1fr;
+        }
+
+        .dashboard-insight-card:last-child {
+            grid-column: auto;
+        }
+    }
+
+    @media (max-width: 575.98px) {
+        .dashboard-insight-card {
+            padding: 15px;
+        }
+    }
+
+    .dashboard-profile-panel {
+        display: grid;
+        grid-template-columns: minmax(230px, 0.8fr) 2fr;
+        margin-bottom: 22px;
+        overflow: hidden;
+        border: 1px solid #e6e8ed;
+        border-radius: 12px;
+        background: #fff;
+        box-shadow: 0 2px 6px rgba(67, 89, 113, 0.1);
+    }
+
+    .dashboard-profile-identity {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 20px;
+        border-right: 1px solid #f0f1f3;
+    }
+
+    .dashboard-profile-avatar,
+    .dashboard-profile-avatar-fallback {
+        flex: 0 0 62px;
+        width: 62px;
+        height: 62px;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+
+    .dashboard-profile-avatar-fallback {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #696cff;
+        color: #fff;
+        font-size: 1.5rem;
+        font-weight: 700;
+    }
+
+    .dashboard-profile-name {
+        margin: 0;
+        color: #566a7f;
+        font-size: 1rem;
+        font-weight: 650;
+        overflow-wrap: anywhere;
+    }
+
+    .dashboard-profile-role {
+        margin: 5px 0 0;
+        color: #8592a3;
+        font-size: 0.8rem;
+    }
+
+    .dashboard-profile-details {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        align-content: center;
+        gap: 16px 20px;
+        padding: 20px 24px;
+    }
+
+    .dashboard-profile-detail-label {
+        display: block;
+        margin-bottom: 4px;
+        color: #8592a3;
+        font-size: 0.7rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+    }
+
+    .dashboard-profile-detail-value {
+        display: block;
+        color: #566a7f;
+        font-size: 0.82rem;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+    }
+
+    .employee-dark-mode .dashboard-profile-panel {
+        border-color: var(--employee-border);
+        background: var(--employee-surface);
+    }
+
+    .employee-dark-mode .dashboard-profile-identity {
+        border-color: var(--employee-border);
+    }
+
+    .employee-dark-mode .dashboard-profile-name,
+    .employee-dark-mode .dashboard-profile-detail-value {
+        color: var(--employee-text);
+    }
+
+    .employee-dark-mode .dashboard-profile-role,
+    .employee-dark-mode .dashboard-profile-detail-label {
+        color: var(--employee-muted);
+    }
+
+    @media (max-width: 991.98px) {
+        .dashboard-profile-details {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 575.98px) {
+        .dashboard-profile-panel {
+            grid-template-columns: 1fr;
+        }
+
+        .dashboard-profile-identity {
+            border-right: 0;
+            border-bottom: 1px solid #f0f1f3;
+        }
+
+        .employee-dark-mode .dashboard-profile-identity {
+            border-bottom-color: var(--employee-border);
+        }
+
+        .dashboard-profile-details {
+            gap: 14px;
+            padding: 18px 20px;
+        }
+    }
 </style>
 {% endblock %}
 
 {% block content %}
-<div style="padding: 20px 16px;">
+<div class="employee-dashboard">
 
-    <!-- Page Title -->
-    <div class="page-title">
-        <h1>
-            <i class="fas fa-home" style="color:#2563eb;margin-right:8px;"></i>Dashboard
-        </h1>
-        <p>Welcome back, {{ user.get_full_name|default:user.username }}!</p>
+    <div class="dashboard-titlebar">
+        <div>
+            <h1>Employee dashboard</h1>
+            <p class="dashboard-breadcrumb">Home <i class="fas fa-chevron-right"></i> Dashboard</p>
+        </div>
+        <div class="dashboard-date-pill">
+            <i class="far fa-calendar"></i>
+            <time>{% now "D, d M Y" %}</time>
+        </div>
     </div>
+
+    <div class="dashboard-hero">
+        <div>
+            <p class="dashboard-eyebrow">EMPLOYEE WORKSPACE</p>
+            <h2>Welcome back, {{ user.get_full_name|default:user.username }}</h2>
+            <p>Here’s a quick look at your profile and account information.</p>
+        </div>
+        <a href="{% url 'accounts:profile' %}" class="btn-action btn-action-primary">
+            <i class="fas fa-user-edit"></i>Update profile
+        </a>
+    </div>
+
+    <section class="dashboard-profile-panel" aria-label="Your profile information">
+        <div class="dashboard-profile-identity">
+            {% if user.profile_picture %}
+                <img class="dashboard-profile-avatar" src="{{ user.profile_picture.url }}" alt="{{ user.get_full_name|default:user.username }}">
+            {% else %}
+                <div class="dashboard-profile-avatar-fallback" aria-hidden="true">{{ user.get_full_name|default:user.username|first|upper }}</div>
+            {% endif %}
+            <div>
+                <h2 class="dashboard-profile-name">{{ user.get_full_name|default:user.username }}</h2>
+                <p class="dashboard-profile-role">
+                    {{ user.designation|default:"Employee" }}
+                    {% if user.department %}<span aria-hidden="true"> · </span>{{ user.department }}{% endif %}
+                </p>
+            </div>
+        </div>
+        <div class="dashboard-profile-details">
+            <div>
+                <span class="dashboard-profile-detail-label">Email</span>
+                <span class="dashboard-profile-detail-value">{{ user.email|default:"—" }}</span>
+            </div>
+            <div>
+                <span class="dashboard-profile-detail-label">Work email</span>
+                <span class="dashboard-profile-detail-value">{{ user.company_email|default:"—" }}</span>
+            </div>
+            <div>
+                <span class="dashboard-profile-detail-label">Phone</span>
+                <span class="dashboard-profile-detail-value">{{ user.phone_number|default:"—" }}</span>
+            </div>
+            <div>
+                <span class="dashboard-profile-detail-label">Employee code</span>
+                <span class="dashboard-profile-detail-value">{{ user.emp_code|default:"—" }}</span>
+            </div>
+            <div>
+                <span class="dashboard-profile-detail-label">Date joined</span>
+                <span class="dashboard-profile-detail-value">{% if user.date_of_joining %}{{ user.date_of_joining|date:"d M Y" }}{% else %}—{% endif %}</span>
+            </div>
+            <div>
+                <span class="dashboard-profile-detail-label">Date of birth</span>
+                <span class="dashboard-profile-detail-value">{% if profile and profile.dob %}{{ profile.dob|date:"d M Y" }}{% else %}—{% endif %}</span>
+            </div>
+        </div>
+    </section>
 
     <!-- Stats Grid -->
     <div class="stat-grid">
         <div class="stat-card">
-            <div class="stat-value">{{ user.username }}</div>
-            <div class="stat-label">Username</div>
+            <span class="stat-icon"><i class="fas fa-award"></i></span>
+            <div class="stat-copy">
+                <div class="stat-label">Grade</div>
+                <div class="stat-value">{{ user.grade|default:"—" }}</div>
+            </div>
         </div>
         <div class="stat-card">
-            <div class="stat-value">{{ user.employee_id|default:"—" }}</div>
-            <div class="stat-label">Employee ID</div>
+            <span class="stat-icon"><i class="fas fa-id-badge"></i></span>
+            <div class="stat-copy">
+                <div class="stat-label">Employee ID</div>
+                <div class="stat-value">{{ user.employee_id|default:"—" }}</div>
+            </div>
         </div>
         <div class="stat-card">
-            <div class="stat-value">{{ user.department|default:"—" }}</div>
-            <div class="stat-label">Department</div>
+            <span class="stat-icon"><i class="fas fa-project-diagram"></i></span>
+            <div class="stat-copy">
+                <div class="stat-label">Project</div>
+                <div class="stat-value">{{ user.project_name|default:"—" }}</div>
+            </div>
         </div>
         <div class="stat-card">
-            <div class="stat-value">{{ user.designation|default:"—" }}</div>
-            <div class="stat-label">Designation</div>
+            <span class="stat-icon"><i class="fas fa-calendar-check"></i></span>
+            <div class="stat-copy">
+                <div class="stat-label">Paid leave balance</div>
+                <div class="stat-value">{{ left_paid_leaves|default:"0" }} <small>days</small></div>
+            </div>
         </div>
     </div>
 
-    <!-- Main Content Grid -->
-    <div class="grid-2">
-        <!-- Profile Card -->
-        <div class="card">
-            <div class="card-header">
-                <i class="fas fa-user-circle" style="color:#2563eb;margin-right:8px;"></i>Profile
-            </div>
-            <div class="profile-section">
-                {% if user.profile_picture %}
-                <img src="{{ user.profile_picture.url }}" class="avatar-large" alt="Profile"
-                     onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
-                <div class="avatar-large-fallback" style="display:none;">{{ user.get_full_name|default:user.username|first|upper }}</div>
-                {% else %}
-                <div class="avatar-large-fallback">{{ user.get_full_name|default:user.username|first|upper }}</div>
-                {% endif %}
 
-                <p class="profile-name">{{ user.get_full_name|default:user.username }}</p>
-                <p class="profile-role">{{ user.get_role_display }}</p>
-
-                {% if user.is_approved %}
-                <span class="badge badge-success"><i class="fas fa-check"></i> Approved</span>
-                {% else %}
-                <span class="badge badge-warning"><i class="fas fa-clock"></i> Pending</span>
-                {% endif %}
-
-                <div class="info-list" style="margin-top:14px;padding:0 12px;text-align:left;">
-                    <div class="info-row">
-                        <span class="info-label">Email</span>
-                        <span class="info-value" style="font-size:0.8rem;">{{ user.email }}</span>
+    
+    <section class="dashboard-insights" aria-label="Personal overview">
+        <article class="card dashboard-insight-card">
+            <div class="dashboard-insight-header">
+                <div>
+                    <div class="dashboard-insight-title">
+                        <span class="dashboard-insight-icon"><i class="fas fa-calendar-check"></i></span>
+                        Attendance
                     </div>
-                    <div class="info-row">
-                        <span class="info-label">Phone</span>
-                        <span class="info-value">{{ user.phone_number|default:"—" }}</span>
-                    </div>
-                    <div class="info-row">
-                        <span class="info-label">Gender</span>
-                        <span class="info-value">{{ user.gender|default:"—"|capfirst }}</span>
-                    </div>
-                </div>
-
-                <div class="action-buttons">
-                    <a href="{% url 'accounts:profile' %}" class="btn-action btn-action-primary">
-                        <i class="fas fa-edit"></i>Edit
-                    </a>
-                    <button class="btn-action btn-action-secondary" onclick="window.print()">
-                        <i class="fas fa-print"></i>Print
-                    </button>
+                    <p class="dashboard-insight-caption">{{ attendance_month_label }}</p>
                 </div>
             </div>
-        </div>
-
-        <!-- Account Information Card -->
-        <div class="card">
-            <div class="card-header">
-                <i class="fas fa-info-circle" style="color:#2563eb;margin-right:8px;"></i>Account Information
-            </div>
-            <div class="card-body-compact">
-                <div class="info-list">
-                    <div class="info-row">
-                        <span class="info-label">Company Email</span>
-                        <span class="info-value" style="font-size:0.8rem;">{{ user.company_email|default:"—" }}</span>
-                    </div>
-                    <div class="info-row">
-                        <span class="info-label">Grade</span>
-                        <span class="info-value">{{ user.grade|default:"—" }}</span>
-                    </div>
-                    <div class="info-row">
-                        <span class="info-label">Project</span>
-                        <span class="info-value">{{ user.project_name|default:"—" }}</span>
-                    </div>
-                    <div class="info-row">
-                        <span class="info-label">PF Number</span>
-                        <span class="info-value">
-                            {% if tax_info and tax_info.pf_number %}{{ tax_info.pf_number }}{% else %}—{% endif %}
-                        </span>
-                    </div>
-                    <div class="info-row">
-                        <span class="info-label">CTC</span>
-                        <span class="info-value">
-                            {% if profile.ctc %}₹ {{ profile.ctc|floatformat:2 }}{% else %}—{% endif %}
-                        </span>
-                    </div>
-                    <div class="info-row">
-                        <span class="info-label">Account Status</span>
-                        <span class="info-value">
-                            {% if user.is_approved %}
-                            <span class="badge badge-success">Active</span>
-                            {% else %}
-                            <span class="badge badge-warning">Pending</span>
-                            {% endif %}
-                        </span>
-                    </div>
+            <p class="dashboard-insight-value">
+                {{ attendance_days_this_month }} <small>days recorded</small>
+            </p>
+            {% if last_attendance %}
+                <div class="dashboard-insight-meta">
+                    Latest punch: {{ last_attendance.punch_date|date:"d M" }} at {{ last_attendance.punch_time }}
+                    {% if last_attendance.status %}({{ last_attendance.status }}){% endif %}
                 </div>
-
-                {% if profile.skills %}
-                <div style="margin-top:12px;padding-top:12px;border-top:1px solid #f3f4f6;">
-                    <div class="info-label" style="margin-bottom:8px;">Skills</div>
-                    <div class="skills-list">
-                        {% for skill in profile.skills %}
-                        <div class="skill-tag">{{ skill }}</div>
-                        {% endfor %}
-                    </div>
-                </div>
-                {% endif %}
+            {% else %}
+                <div class="dashboard-insight-meta">No attendance punches recorded this month.</div>
+            {% endif %}
+            <div class="dashboard-insight-footer">
+                <span class="dashboard-insight-meta">Your current-month activity</span>
+                <a href="{% url 'attendance:user_attendance_dashboard' %}">View attendance <i class="fas fa-arrow-right ms-1"></i></a>
             </div>
-        </div>
-    </div>
+        </article>
+
+        <article class="card dashboard-insight-card">
+            <div class="dashboard-insight-header">
+                <div>
+                    <div class="dashboard-insight-title">
+                        <span class="dashboard-insight-icon"><i class="fas fa-calendar-minus"></i></span>
+                        Leave requests
+                    </div>
+                    <p class="dashboard-insight-caption">Requests and upcoming leave</p>
+                </div>
+                <span class="dashboard-mini-badge {% if pending_leave_count %}pending{% else %}approved{% endif %}">
+                    {{ pending_leave_count }} pending
+                </span>
+            </div>
+            {% if next_approved_leave %}
+                <p class="dashboard-payroll-period">{{ next_approved_leave.start_date|date:"d M Y" }}</p>
+                <div class="dashboard-insight-meta">
+                    Next approved leave · {{ next_approved_leave.get_leave_type_display }}
+                </div>
+            {% else %}
+                <p class="dashboard-payroll-period">No upcoming leave</p>
+                <div class="dashboard-insight-meta">Approved future leave will appear here.</div>
+            {% endif %}
+            {% if recent_leave_requests %}
+                <div class="dashboard-leave-list">
+                    {% for leave in recent_leave_requests|slice:":2" %}
+                        <div class="dashboard-leave-item">
+                            <span>{{ leave.get_leave_type_display }} · {{ leave.start_date|date:"d M" }}</span>
+                            <span class="dashboard-mini-badge {{ leave.status|lower }}">{{ leave.get_status_display }}</span>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+            <div class="dashboard-insight-footer">
+                <span class="dashboard-insight-meta">
+                    {{ left_paid_leaves }} paid · {{ left_unpaid_leaves }} unpaid days available
+                </span>
+                <a href="{% url 'attendance:leave_request' %}">Manage leave <i class="fas fa-arrow-right ms-1"></i></a>
+            </div>
+        </article>
+
+        <article class="card dashboard-insight-card">
+            <div class="dashboard-insight-header">
+                <div>
+                    <div class="dashboard-insight-title">
+                        <span class="dashboard-insight-icon"><i class="fas fa-wallet"></i></span>
+                        Payroll snapshot
+                    </div>
+                    <p class="dashboard-insight-caption">Payment status for the previous month</p>
+                </div>
+            </div>
+            {% if latest_payroll %}
+                <p class="dashboard-payroll-period">{{ latest_payroll_period|default:"Payroll record" }}</p>
+                <div class="dashboard-insight-meta">
+                    Status:
+                    <span class="dashboard-mini-badge {% if latest_payroll.status|lower == 'paid' %}approved{% elif latest_payroll.status|lower == 'pending' %}pending{% else %}neutral{% endif %}">
+                        {{ latest_payroll.status|default:"Unavailable" }}
+                    </span>
+                    <br>Present days: {{ latest_payroll.present_days|default:"0" }}
+                </div>
+                <div class="dashboard-insight-footer">
+                    <span class="dashboard-insight-meta">
+                        {% if latest_payroll.generated_on %}{{ latest_payroll.generated_on|date:"d M Y" }}{% endif %}
+                    </span>
+                    <a href="{% url 'payroll:salary_slip_download' latest_payroll.id %}">Download payslip <i class="fas fa-download ms-1"></i></a>
+                </div>
+            {% else %}
+                <p class="dashboard-payroll-period">{{ latest_payroll_period }}</p>
+                <div class="dashboard-insight-meta">
+                    No payroll record is available for {{ latest_payroll_period }} yet.
+                </div>
+                <div class="dashboard-insight-footer">
+                    <span class="dashboard-insight-meta">View payroll history</span>
+                    <a href="{% url 'payroll:user_payroll_dashboard' %}">Open payroll <i class="fas fa-arrow-right ms-1"></i></a>
+                </div>
+            {% endif %}
+        </article>
+    </section>
 
     <!-- Quick Actions & Recent Activity -->
     <div class="grid-2">
         <!-- Quick Actions Card -->
-        <div class="card">
+        <div class="card dashboard-card">
             <div class="card-header">
-                <i class="fas fa-bolt" style="color:#2563eb;margin-right:8px;"></i>Quick Actions
+                <i class="fas fa-bolt me-2"></i>Quick actions
             </div>
             <div class="card-body-compact">
-                <div class="action-buttons" style="margin:0;">
-                    <a href="{% url 'accounts:profile' %}" class="btn-action btn-action-primary">
-                        <i class="fas fa-user-edit"></i>Update Profile
+                <div class="dashboard-quick-links">
+                    <a href="{% url 'attendance:request_attendance' %}" class="dashboard-quick-link">
+                        <span class="dashboard-quick-link-icon"><i class="fas fa-fingerprint"></i></span>
+                        <span class="dashboard-quick-link-copy">
+                            <strong>Mark attendance</strong>
+                            <small>Record today's attendance</small>
+                        </span>
+                        <i class="fas fa-arrow-right dashboard-quick-link-arrow"></i>
                     </a>
-                    <a href="{% url 'accounts:user_details' user.id %}" class="btn-action btn-action-primary">
-                        <i class="fas fa-eye"></i>View Details
+                    <a href="{% url 'attendance:my_attendance_requests' %}" class="dashboard-quick-link">
+                        <span class="dashboard-quick-link-icon"><i class="fas fa-clock"></i></span>
+                        <span class="dashboard-quick-link-copy">
+                            <strong>Attendance history</strong>
+                            <small>Review your records</small>
+                        </span>
+                        <i class="fas fa-arrow-right dashboard-quick-link-arrow"></i>
                     </a>
+                    <a href="{% url 'attendance:leave_request' %}" class="dashboard-quick-link">
+                        <span class="dashboard-quick-link-icon"><i class="fas fa-calendar-minus"></i></span>
+                        <span class="dashboard-quick-link-copy">
+                            <strong>Request leave</strong>
+                            <small>{{ left_paid_leaves }} paid days available</small>
+                        </span>
+                        <i class="fas fa-arrow-right dashboard-quick-link-arrow"></i>
+                    </a>
+                    <a href="{% url 'payroll:user_payroll_dashboard' %}" class="dashboard-quick-link">
+                        <span class="dashboard-quick-link-icon"><i class="fas fa-wallet"></i></span>
+                        <span class="dashboard-quick-link-copy">
+                            <strong>My payroll</strong>
+                            <small>Salary and payslips</small>
+                        </span>
+                        <i class="fas fa-arrow-right dashboard-quick-link-arrow"></i>
+                    </a>
+                    <a href="{% url 'accounts:user_details' user.id %}" class="dashboard-quick-link">
+                        <span class="dashboard-quick-link-icon"><i class="fas fa-id-card"></i></span>
+                        <span class="dashboard-quick-link-copy">
+                            <strong>Employee details</strong>
+                            <small>View your HR record</small>
+                        </span>
+                        <i class="fas fa-arrow-right dashboard-quick-link-arrow"></i>
+                    </a>
+                </div>
+                <div class="dashboard-quick-footer">
+                    <a href="{% url 'accounts:profile' %}"><i class="fas fa-user-edit me-1"></i>Update profile</a>
+                    <a href="{% url 'attendance:user_attendance_dashboard' %}"><i class="fas fa-chart-line me-1"></i>Attendance overview</a>
                 </div>
             </div>
         </div>
 
         <!-- Recent Activity Card -->
-        <div class="card">
+        <div class="card dashboard-card">
             <div class="card-header">
-                <i class="fas fa-history" style="color:#2563eb;margin-right:8px;"></i>Recent Activity
+                <i class="fas fa-history me-2"></i>Recent activity
             </div>
             <div class="card-body-compact">
                 {% if recent_logins %}

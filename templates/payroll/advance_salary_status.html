@@ -1,9 +1,25 @@
-{% extends 'base.html' %}
+{% extends user.is_employee|yesno:"accounts/employee_base.html,base.html" %}
 
 {% block title %}Advance Request #{{ request_obj.id }}{% endblock %}
 
+{% block extra_css %}
+{% if user.is_employee %}
+<style>
+    .employee-shell.employee-dark-mode .employee-content .advance-salary-status-page .card-footer.bg-light {
+        border-color: var(--employee-border);
+        background-color: var(--employee-surface) !important;
+        color: var(--employee-text);
+    }
+
+    .employee-shell.employee-dark-mode .employee-content .advance-salary-status-page .card-footer.bg-light .text-muted {
+        color: var(--employee-muted) !important;
+    }
+</style>
+{% endif %}
+{% endblock %}
+
 {% block content %}
-<div class="container py-4">
+<div class="container py-4{% if user.is_employee %} advance-salary-status-page{% endif %}">
 
     <!-- Page Header -->
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-4">

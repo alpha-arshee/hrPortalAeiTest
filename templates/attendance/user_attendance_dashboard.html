@@ -1,10 +1,295 @@
-{% extends 'base.html' %}
+{% extends user.is_employee|yesno:"accounts/employee_base.html,base.html" %}
+
+{% block extra_css %}
+{% if user.is_employee %}
+<style>
+    .employee-shell .employee-content .employee-attendance-page {
+        max-width: 1540px;
+        min-height: calc(100vh - 120px);
+        margin: 0 auto;
+        padding: 28px clamp(16px, 2.5vw, 36px) 48px;
+        background: #f5f5f9;
+        color: #566a7f;
+    }
+
+    .employee-shell .employee-content .attendance-titlebar {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 22px;
+    }
+
+    .employee-shell .employee-content .attendance-titlebar h1 {
+        margin: 0;
+        color: #566a7f;
+        font-size: 1.45rem;
+        font-weight: 600;
+    }
+
+    .employee-shell .employee-content .attendance-titlebar p {
+        margin: 5px 0 0;
+        color: #a1acb8;
+        font-size: 0.82rem;
+    }
+
+    .employee-shell .employee-content .attendance-titlebar p i {
+        margin: 0 7px;
+        font-size: 0.65rem;
+    }
+
+    .employee-shell .employee-content .attendance-user-meta {
+        display: block;
+        margin-top: 8px;
+        color: #8592a3;
+        font-size: 0.78rem;
+    }
+
+    .employee-shell .employee-content .attendance-titlebar-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 8px;
+    }
+
+    .employee-shell .employee-content .attendance-date,
+    .employee-shell .employee-content .attendance-employee-id {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px;
+        border: 1px solid #e4e6e8;
+        border-radius: 8px;
+        background: #fff;
+        color: #74809a;
+        font-size: 0.78rem;
+        white-space: nowrap;
+    }
+
+    .employee-shell .employee-content .attendance-date i,
+    .employee-shell .employee-content .attendance-employee-id i {
+        color: #696cff;
+    }
+
+    .employee-shell .employee-content .attendance-stat-card {
+        border: 1px solid #e4e6e8 !important;
+        border-radius: 12px;
+        background: #fff !important;
+        color: #566a7f !important;
+        box-shadow: 0 2px 6px rgba(67, 89, 113, 0.08) !important;
+    }
+
+    .employee-shell .employee-content .attendance-stat-card .card-body {
+        gap: 14px;
+        padding: 20px;
+    }
+
+    .employee-shell .employee-content .attendance-stat-icon {
+        display: grid;
+        width: 46px;
+        height: 46px;
+        flex: 0 0 46px;
+        place-items: center;
+        margin: 0 !important;
+        border-radius: 10px;
+        background: rgba(105, 108, 255, 0.1);
+        color: #696cff;
+        font-size: 1.1rem;
+    }
+
+    .employee-shell .employee-content .attendance-stat-label {
+        color: #8592a3;
+        font-size: 0.78rem;
+    }
+
+    .employee-shell .employee-content .attendance-stat-card h4 {
+        margin-top: 5px !important;
+        color: #566a7f;
+        font-size: 1.35rem;
+    }
+
+    .employee-shell .employee-content .attendance-filter-card,
+    .employee-shell .employee-content .attendance-info-card,
+    .employee-shell .employee-content .attendance-panel {
+        overflow: hidden;
+        border: 1px solid #e4e6e8 !important;
+        border-radius: 12px;
+        background: #fff;
+        box-shadow: 0 2px 6px rgba(67, 89, 113, 0.06) !important;
+    }
+
+    .employee-shell .employee-content .attendance-filter-card .card-body {
+        padding: 18px;
+    }
+
+    .employee-shell .employee-content .attendance-filter-heading {
+        margin: 0 0 12px;
+        color: #566a7f;
+        font-size: 0.9rem;
+        font-weight: 650;
+    }
+
+    .employee-shell .employee-content .attendance-info-card .card-body {
+        color: #74809a;
+        font-size: 0.88rem;
+    }
+
+    .employee-shell .employee-content .attendance-info-card i {
+        margin-right: 8px;
+        color: #696cff;
+    }
+
+    .employee-shell .employee-content .attendance-panel-header {
+        padding: 16px 20px;
+        border-bottom: 1px solid #e4e6e8;
+        background: #fff;
+        color: #566a7f;
+    }
+
+    .employee-shell .employee-content .attendance-panel-header h5 {
+        margin: 0;
+        font-size: 0.96rem;
+        font-weight: 650;
+    }
+
+    .employee-shell .employee-content .attendance-panel-header i {
+        margin-right: 8px;
+        color: #696cff;
+    }
+
+    .employee-shell .employee-content .attendance-panel .table {
+        margin: 0;
+        color: #566a7f;
+    }
+
+    .employee-shell .employee-content .attendance-panel .table thead th {
+        padding: 12px 14px;
+        border-bottom: 1px solid #e4e6e8;
+        background: #f8f8fc;
+        color: #697a8d;
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        white-space: nowrap;
+    }
+
+    .employee-shell .employee-content .attendance-panel .table tbody td {
+        padding: 12px 14px;
+        border-color: #f0f1f3;
+        font-size: 0.82rem;
+        vertical-align: middle;
+    }
+
+    .employee-shell .employee-content .attendance-panel .badge {
+        padding: 5px 8px;
+        border-radius: 6px;
+        font-size: 0.72rem;
+        font-weight: 600;
+    }
+
+    .employee-shell .employee-content .attendance-total-summary {
+        border: 0;
+        border-radius: 9px;
+        font-size: 0.86rem;
+    }
+
+    .employee-shell.employee-dark-mode .employee-content .employee-attendance-page {
+        background: var(--employee-canvas);
+        color: var(--employee-text);
+    }
+
+    .employee-shell.employee-dark-mode .employee-content .attendance-titlebar h1,
+    .employee-shell.employee-dark-mode .employee-content .attendance-filter-heading,
+    .employee-shell.employee-dark-mode .employee-content .attendance-stat-card h4,
+    .employee-shell.employee-dark-mode .employee-content .attendance-panel-header,
+    .employee-shell.employee-dark-mode .employee-content .attendance-panel .table {
+        color: var(--employee-text);
+    }
+
+    .employee-shell.employee-dark-mode .employee-content .attendance-titlebar p,
+    .employee-shell.employee-dark-mode .employee-content .attendance-user-meta,
+    .employee-shell.employee-dark-mode .employee-content .attendance-info-card .card-body,
+    .employee-shell.employee-dark-mode .employee-content .attendance-stat-label {
+        color: var(--employee-muted);
+    }
+
+    .employee-shell.employee-dark-mode .employee-content .attendance-date,
+    .employee-shell.employee-dark-mode .employee-content .attendance-employee-id,
+    .employee-shell.employee-dark-mode .employee-content .attendance-stat-card,
+    .employee-shell.employee-dark-mode .employee-content .attendance-filter-card,
+    .employee-shell.employee-dark-mode .employee-content .attendance-info-card,
+    .employee-shell.employee-dark-mode .employee-content .attendance-panel,
+    .employee-shell.employee-dark-mode .employee-content .attendance-panel-header {
+        border-color: var(--employee-border) !important;
+        background: var(--employee-surface) !important;
+    }
+
+    .employee-shell.employee-dark-mode .employee-content .attendance-panel .table thead th {
+        border-color: var(--employee-border);
+        background: #34354b;
+        color: var(--employee-muted);
+    }
+
+    .employee-shell.employee-dark-mode .employee-content .attendance-panel .table tbody td {
+        border-color: var(--employee-border);
+        color: var(--employee-text);
+    }
+
+    @media (max-width: 767.98px) {
+        .employee-shell .employee-content .employee-attendance-page {
+            padding: 20px 16px 32px;
+        }
+
+        .employee-shell .employee-content .attendance-titlebar {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .employee-shell .employee-content .attendance-titlebar-meta {
+            justify-content: flex-start;
+        }
+    }
+
+    @media (max-width: 575.98px) {
+        .employee-shell .employee-content .attendance-titlebar h1 {
+            font-size: 1.25rem;
+        }
+
+        .employee-shell .employee-content .attendance-stat-card .card-body {
+            gap: 10px;
+            padding: 14px;
+        }
+
+        .employee-shell .employee-content .attendance-stat-icon {
+            width: 38px;
+            height: 38px;
+            flex-basis: 38px;
+        }
+    }
+</style>
+{% endif %}
+{% endblock %}
 
 {% block content %}
 
-<div class="container-fluid px-2 px-md-3 px-lg-4">
+<div class="container-fluid{% if user.is_employee %} employee-attendance-page{% else %} px-2 px-md-3 px-lg-4{% endif %}">
 
     <!-- Header -->
+    {% if user.is_employee %}
+    <div class="attendance-titlebar">
+        <div>
+            <h1>Attendance dashboard</h1>
+            <p>Home <i class="fas fa-chevron-right"></i> Attendance</p>
+            <small class="attendance-user-meta">{{ name }} &mdash; {{ email }}</small>
+        </div>
+        <div class="attendance-titlebar-meta">
+            <span class="attendance-date"><i class="far fa-calendar"></i>{% now "D, d M Y" %}</span>
+            <span class="attendance-employee-id"><i class="fas fa-id-badge"></i>Employee ID: {{ employee_id }}</span>
+        </div>
+    </div>
+    {% else %}
     <div class="row align-items-center mb-4 g-3">
         <div class="col-12 col-md-8">
             <h2 class="fw-bold mb-1">Attendance Dashboard</h2>
@@ -19,6 +304,7 @@
             </span>
         </div>
     </div>
+    {% endif %}
 
     <!-- Stats + Filter -->
     <div class="row g-3 mb-4">
@@ -28,12 +314,12 @@
             <div class="row g-3">
 
                 <div class="col-6">
-                    <div class="card border-0 shadow-sm h-100 text-white"
-                        style="background: linear-gradient(135deg,#4f46e5,#06b6d4);">
+                    <div class="card border-0 shadow-sm h-100 attendance-stat-card{% if not user.is_employee %} text-white{% endif %}"
+                        {% if not user.is_employee %}style="background: linear-gradient(135deg,#4f46e5,#06b6d4);"{% endif %}>
                         <div class="card-body d-flex align-items-center">
-                            <i class="fas fa-calendar-check fa-2x me-3"></i>
+                            <i class="fas fa-calendar-check fa-2x me-3 attendance-stat-icon"></i>
                             <div>
-                                <small class="text-white-50">Present Days</small>
+                                <small class="{% if user.is_employee %}attendance-stat-label{% else %}text-white-50{% endif %}">Present Days</small>
                                 <h4 class="fw-bold mb-0">
                                     {{ present_days }}
                                 </h4>
@@ -43,12 +329,12 @@
                 </div>
 
                 <div class="col-6">
-                    <div class="card border-0 shadow-sm h-100 text-white"
-                        style="background: linear-gradient(135deg,#059669,#10b981);">
+                    <div class="card border-0 shadow-sm h-100 attendance-stat-card{% if not user.is_employee %} text-white{% endif %}"
+                        {% if not user.is_employee %}style="background: linear-gradient(135deg,#059669,#10b981);"{% endif %}>
                         <div class="card-body d-flex align-items-center">
-                            <i class="fas fa-calendar-alt fa-2x me-3"></i>
+                            <i class="fas fa-calendar-alt fa-2x me-3 attendance-stat-icon"></i>
                             <div>
-                                <small class="text-white-50">Period Days</small>
+                                <small class="{% if user.is_employee %}attendance-stat-label{% else %}text-white-50{% endif %}">Period Days</small>
                                 <h4 class="fw-bold mb-0">
                                     {{ total_days }}
                                 </h4>
@@ -62,14 +348,18 @@
 
         <!-- Filter -->
         <div class="col-12 col-lg-5">
-            <div class="card border-0 shadow-sm">
+            <div class="card border-0 shadow-sm attendance-filter-card">
                 <div class="card-body">
 
                     <form id="monthPicker" method="get">
+                        {% if user.is_employee %}
+                        <h3 class="attendance-filter-heading"><i class="fas fa-filter me-2"></i>Choose period</h3>
+                        {% endif %}
 
                         <div class="row g-2">
 
                             <div class="col-12 col-sm-5">
+                                <label class="visually-hidden" for="month">Month</label>
                                 <select name="month"
                                     id="month"
                                     class="form-select">
@@ -83,6 +373,7 @@
                             </div>
 
                             <div class="col-12 col-sm-4">
+                                <label class="visually-hidden" for="year">Year</label>
                                 <select name="year"
                                     id="year"
                                     class="form-select">
@@ -114,9 +405,10 @@
     </div>
 
     <!-- Description -->
-    <div class="card border-0 shadow-sm mb-4">
+    <div class="card border-0 shadow-sm mb-4 attendance-info-card">
         <div class="card-body">
             <p class="mb-0">
+                {% if user.is_employee %}<i class="fas fa-circle-info"></i>{% endif %}
                 Here you can manage your attendance records,
                 leaves, and overtime. Below are your recent
                 punch logs for the selected month.
@@ -125,9 +417,10 @@
     </div>
 
     <!-- Attendance Logs -->
-    <div class="card border-0 shadow-sm mb-4">
-        <div class="card-header bg-white">
-            <h5 class="mb-0">Attendance Logs</h5>
+    <div class="card border-0 shadow-sm mb-4 attendance-panel">
+
+        <div class="card-header bg-white attendance-panel-header">
+            <h5 class="mb-0">{% if user.is_employee %}<i class="fas fa-fingerprint"></i>{% endif %}Attendance Logs</h5>
         </div>
 
         <div class="card-body p-0">
@@ -135,7 +428,7 @@
             {% if punch_logs and punch_logs|length > 0 %}
 
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
+                <table class="table table-hover align-middle mb-0" data-employee-table>
                     <thead class="table-light">
                         <tr>
                             <th>Date</th>
@@ -243,10 +536,11 @@
     </div>
 
     <!-- Overtime Section -->
-    <div class="card border-0 shadow-sm">
+    <div class="card border-0 shadow-sm attendance-panel">
 
-        <div class="card-header bg-white">
+        <div class="card-header bg-white attendance-panel-header">
             <h5 class="mb-0">
+                {% if user.is_employee %}<i class="fas fa-clock"></i>{% endif %}
                 Overtime ({{ month }} / {{ year }})
             </h5>
         </div>
@@ -256,14 +550,14 @@
             <div class="row mb-3">
 
                 <div class="col-md-6 mb-2 mb-md-0">
-                    <div class="alert alert-primary mb-0">
+                    <div class="alert alert-primary mb-0 attendance-total-summary">
                         <strong>Total Hours:</strong>
                         {{ overtime_total_hours|default:"0" }}
                     </div>
                 </div>
 
                 <div class="col-md-6">
-                    <div class="alert alert-success mb-0">
+                    <div class="alert alert-success mb-0 attendance-total-summary">
                         <strong>Total Compensation:</strong>
                         ₹{{ overtime_total_compensation|default:"0.00" }}
                     </div>
@@ -274,12 +568,12 @@
             {% if overtime_entries and overtime_entries|length > 0 %}
 
             <div class="table-responsive">
-                <table class="table table-hover align-middle">
+                <table class="table table-hover align-middle" data-employee-table>
 
                     <thead class="table-light">
                         <tr>
                             <th>Date</th>
-                            <th>Hours</th>
+                            <th>Hours</th>`
                             <th>Compensation</th>
                             <th>Reason</th>
                         </tr>

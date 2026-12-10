@@ -1,4 +1,4 @@
-{% extends 'base.html' %}
+{% extends user.is_employee|yesno:"accounts/employee_base.html,base.html" %}
 
 {% block title %}User Details - AEI HR System{% endblock %}
 

@@ -34,6 +34,91 @@ def home(request):
     return render(request, 'accounts/home.html')
 
 
+def _employee_dashboard_widgets(user):
+    today = timezone.localdate()
+    previous_month = today.month - 1
+    payroll_year = today.year
+    if previous_month == 0:
+        previous_month = 12
+        payroll_year -= 1
+
+    widgets = {
+        'attendance_month_label': today.strftime('%B %Y'),
+        'attendance_days_this_month': 0,
+        'last_attendance': None,
+        'recent_leave_requests': [],
+        'pending_leave_count': 0,
+        'next_approved_leave': None,
+        'latest_payroll': None,
+        'latest_payroll_period': f'{calendar.month_name[previous_month]} {payroll_year}',
+    }
+
+    try:
+        from attendance.models import BiometricLog
+
+        period_start = today.replace(day=1)
+        employee_id = getattr(user, 'employee_id', None)
+        if employee_id:
+            attendance_query = BiometricLog.objects.filter(
+                Q(user=user) | Q(employee_id=employee_id),
+                punch_date__gte=period_start,
+                punch_date__lte=today,
+            )
+        else:
+            attendance_query = BiometricLog.objects.filter(
+                user=user,
+                punch_date__gte=period_start,
+                punch_date__lte=today,
+            )
+
+        attendance_logs = list(
+            attendance_query.order_by('-punch_date', '-punch_time')[:200]
+        )
+        attended_dates = {
+            log.punch_date
+            for log in attendance_logs
+            if getattr(log, 'punch_date', None) and not getattr(log, 'holiday_name', None)
+        }
+        widgets['attendance_days_this_month'] = len(attended_dates)
+        widgets['last_attendance'] = next(
+            (
+                log for log in attendance_logs
+                if getattr(log, 'punch_date', None) and not getattr(log, 'holiday_name', None)
+            ),
+            None,
+        )
+    except Exception:
+        logger.exception('Failed to load dashboard attendance for user %s', user.id)
+
+    try:
+        from attendance.models import Leave
+
+        leave_query = Leave.objects.filter(user=user)
+        widgets['recent_leave_requests'] = list(
+            leave_query.order_by('-start_date')[:4]
+        )
+        widgets['pending_leave_count'] = leave_query.filter(status='pending').count()
+        widgets['next_approved_leave'] = leave_query.filter(
+            status='approved',
+            start_date__gte=today,
+        ).order_by('start_date').first()
+    except Exception:
+        logger.exception('Failed to load dashboard leave requests for user %s', user.id)
+
+    try:
+        from payroll.models import GeneratePayroll
+
+        widgets['latest_payroll'] = GeneratePayroll.objects.filter(
+            user=user,
+            year=payroll_year,
+            month=previous_month,
+        ).order_by('-generated_on').first()
+    except Exception:
+        logger.exception('Failed to load dashboard payroll for user %s', user.id)
+
+    return widgets
+
+
 def register(request):
     """User registration view"""
     if request.user.is_authenticated:
@@ -526,18 +611,25 @@ def dashboard(request):
         try:
             leave_quota = LeaveQuota.objects.filter(
                 user=request.user,
-                year=date.today().year,
+                year=timezone.localdate().year,
             ).first()
             left_paid_leaves = leave_quota.remaining_paid_leaves if leave_quota else 0
+            left_unpaid_leaves = (
+                max((leave_quota.total_unpaid_leaves or 0) - (leave_quota.used_unpaid_leaves or 0), 0)
+                if leave_quota else 0
+            )
         except Exception:
             logger.exception('Failed to compute leave balance for user %s', request.user.id)
             left_paid_leaves = 0
+            left_unpaid_leaves = 0
 
         context.update({
             'profile': profile,
             'recent_logins': recent_logins,
             'left_paid_leaves': left_paid_leaves,
+            'left_unpaid_leaves': left_unpaid_leaves,
         })
+        context.update(_employee_dashboard_widgets(request.user))
         
         # Also provide tax_info to the employee dashboard for PF display
         try:

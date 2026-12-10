@@ -1,0 +1,240 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}AEI Employee Portal{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    {% block extra_css %}{% endblock %}
+    <link href="{% static 'css/employee_portal.css' %}" rel="stylesheet">
+</head>
+<body class="employee-shell">
+    <div class="employee-sidebar-backdrop" id="employeeSidebarBackdrop"></div>
+    <aside class="employee-sidebar" id="employeeSidebar" aria-label="Employee navigation">
+        <div class="employee-brand">
+            <a class="employee-brand-link" href="{% url 'accounts:dashboard' %}">
+                <span class="employee-brand-mark"><i class="fas fa-layer-group"></i></span>
+                <span class="employee-brand-copy">
+                    <strong>AEI HRMS</strong>
+                    <small>Employee workspace</small>
+                </span>
+            </a>
+            <button type="button" class="employee-sidebar-collapse" id="employeeSidebarCollapse"
+                    aria-label="Collapse navigation">
+                <i class="fas fa-angle-left"></i>
+            </button>
+        </div>
+
+        <div class="employee-sidebar-user">
+            {% if user.profile_picture %}
+                <img src="{{ user.profile_picture.url }}" alt="" class="employee-avatar">
+            {% else %}
+                <span class="employee-avatar employee-avatar-fallback">
+                    {{ user.get_full_name|default:user.username|first|upper }}
+                </span>
+            {% endif %}
+            <span class="employee-sidebar-user-copy">
+                <strong>{{ user.get_full_name|default:user.username }}</strong>
+                <small>{{ user.get_role_display }}</small>
+            </span>
+        </div>
+
+        <nav class="employee-navigation">
+            <p class="employee-nav-caption">WORKSPACE</p>
+            <a class="employee-nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}"
+               href="{% url 'accounts:dashboard' %}" data-nav-label="Dashboard">
+                <i class="fas fa-house"></i><span>Dashboard</span>
+            </a>
+
+            <details class="employee-menu-group"
+                     {% if request.resolver_match.namespace == 'attendance' %}open{% endif %}>
+                <summary class="employee-nav-link">
+                    <i class="fas fa-calendar-check"></i><span>Attendance &amp; leave</span>
+                    <i class="fas fa-chevron-down employee-nav-chevron"></i>
+                </summary>
+                <div class="employee-subnav">
+                    <a class="employee-nav-link {% if request.resolver_match.url_name == 'user_attendance_dashboard' %}active{% endif %}"
+                       href="{% url 'attendance:user_attendance_dashboard' %}" data-nav-label="Attendance overview">
+                        <span>Attendance overview</span>
+                    </a>
+                    <a class="employee-nav-link {% if request.resolver_match.url_name == 'request_attendance' %}active{% endif %}"
+                       href="{% url 'attendance:request_attendance' %}" data-nav-label="Mark attendance">
+                        <span>Mark attendance</span>
+                    </a>
+                    <a class="employee-nav-link {% if request.resolver_match.url_name == 'my_attendance_requests' %}active{% endif %}"
+                       href="{% url 'attendance:my_attendance_requests' %}" data-nav-label="Attendance history">
+                        <span>Attendance history</span>
+                    </a>
+                    <a class="employee-nav-link {% if request.resolver_match.url_name == 'leave_request' %}active{% endif %}"
+                       href="{% url 'attendance:leave_request' %}" data-nav-label="Request leave">
+                        <span>Request leave</span>
+                    </a>
+                </div>
+            </details>
+
+            <details class="employee-menu-group"
+                     {% if request.resolver_match.namespace == 'payroll' %}open{% endif %}>
+                <summary class="employee-nav-link">
+                    <i class="fas fa-wallet"></i><span>Payroll</span>
+                    <i class="fas fa-chevron-down employee-nav-chevron"></i>
+                </summary>
+                <div class="employee-subnav">
+                    <a class="employee-nav-link {% if request.resolver_match.url_name == 'user_payroll_dashboard' %}active{% endif %}"
+                       href="{% url 'payroll:user_payroll_dashboard' %}" data-nav-label="My payroll">
+                        <span>My payroll</span>
+                    </a>
+                    <a class="employee-nav-link {% if request.resolver_match.url_name == 'advance_salary_request' %}active{% endif %}"
+                       href="{% url 'payroll:advance_salary_request' %}" data-nav-label="Advance request">
+                        <span>Advance request</span>
+                    </a>
+                </div>
+            </details>
+
+            <p class="employee-nav-caption employee-nav-caption-secondary">ACCOUNT</p>
+            <a class="employee-nav-link {% if request.resolver_match.url_name == 'profile' %}active{% endif %}"
+               href="{% url 'accounts:profile' %}" data-nav-label="My profile">
+                <i class="fas fa-user"></i><span>My profile</span>
+            </a>
+        </nav>
+
+        <div class="employee-sidebar-footer">
+            <span class="employee-status-dot"></span>
+            <span>Employee portal</span>
+        </div>
+    </aside>
+
+    <div class="employee-main">
+        <header class="employee-topbar">
+            <button type="button" class="employee-icon-button employee-mobile-menu" id="employeeMobileMenu"
+                    aria-label="Open navigation" aria-controls="employeeSidebar" aria-expanded="false">
+                <i class="fas fa-bars"></i>
+            </button>
+            <div class="employee-topbar-search">
+                <i class="fas fa-search"></i>
+                <input type="search" id="employeeNavSearch" placeholder="Search pages..."
+                       aria-label="Search navigation">
+                <kbd>Ctrl / ⌘ K</kbd>
+            </div>
+            <div class="employee-topbar-actions">
+                <div class="dropdown">
+                    <button class="employee-icon-button position-relative" type="button"
+                            data-bs-toggle="dropdown" aria-expanded="false" aria-label="Notifications">
+                        <i class="far fa-bell"></i>
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-end employee-notification-menu">
+                        <div class="employee-dropdown-heading">Notifications</div>
+                        <div class="employee-notification-empty">
+                            <span class="employee-notification-icon"><i class="far fa-bell"></i></span>
+                            <strong>You're all caught up</strong>
+                            <small>Updates about your requests will appear here.</small>
+                        </div>
+                    </div>
+                </div>
+                <button type="button" class="employee-icon-button" id="employeeThemeToggle"
+                        aria-label="Toggle dark mode" title="Toggle dark mode">
+                    <i class="far fa-moon"></i>
+                </button>
+                <div class="dropdown">
+                    <button class="employee-profile-trigger" type="button" data-bs-toggle="dropdown"
+                            aria-expanded="false">
+                        {% if user.profile_picture %}
+                            <img src="{{ user.profile_picture.url }}" alt="" class="employee-avatar">
+                        {% else %}
+                            <span class="employee-avatar employee-avatar-fallback">
+                                {{ user.get_full_name|default:user.username|first|upper }}
+                            </span>
+                        {% endif %}
+                        <span class="employee-profile-trigger-copy">
+                            <strong>{{ user.get_full_name|default:user.username }}</strong>
+                            <small>{{ user.get_role_display }}</small>
+                        </span>
+                        <i class="fas fa-chevron-down"></i>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end employee-profile-menu">
+                        <li><a class="dropdown-item" href="{% url 'accounts:profile' %}">
+                            <i class="fas fa-user me-2"></i>My profile</a></li>
+                        <li><a class="dropdown-item" href="{% url 'accounts:dashboard' %}">
+                            <i class="fas fa-house me-2"></i>Dashboard</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <form method="post" action="{% url 'accounts:logout' %}">
+                                {% csrf_token %}
+                                <button type="submit" class="dropdown-item text-danger">
+                                    <i class="fas fa-sign-out-alt me-2"></i>Sign out
+                                </button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </header>
+
+        <main class="employee-content">
+            {% if messages %}
+                <div class="employee-messages" aria-live="polite">
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                            <i class="fas fa-{% if message.tags == 'error' %}circle-exclamation{% elif message.tags == 'success' %}circle-check{% elif message.tags == 'warning' %}triangle-exclamation{% else %}circle-info{% endif %} me-2"></i>
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+            {% block content %}{% endblock %}
+        </main>
+
+        <footer class="employee-footer">
+            <span>&copy; {% now "Y" %} AEI HRMS</span>
+            <span>Employee self-service</span>
+        </footer>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{% static 'js/employee_portal.js' %}"></script>
+    <script>
+        setTimeout(function () {
+            document.querySelectorAll('.employee-messages .alert').forEach(function (element) {
+                bootstrap.Alert.getOrCreateInstance(element).close();
+            });
+        }, 5000);
+
+        document.addEventListener('submit', function (event) {
+            var form = event.target;
+            if (!(form instanceof HTMLFormElement) ||
+                form.method.toLowerCase() !== 'post' ||
+                event.defaultPrevented) {
+                return;
+            }
+
+            if (form.dataset.submitting === 'true') {
+                event.preventDefault();
+                return;
+            }
+
+            form.dataset.submitting = 'true';
+            Array.prototype.forEach.call(form.querySelectorAll('button, input'), function (control) {
+                if ((control.type === 'submit' || control.type === 'image') && !control.disabled) {
+                    control.dataset.submitLocked = 'true';
+                    setTimeout(function () {
+                        control.disabled = true;
+                    }, 0);
+                }
+            });
+        });
+
+        window.addEventListener('pageshow', function () {
+            document.querySelectorAll('form[data-submitting="true"]').forEach(function (form) {
+                delete form.dataset.submitting;
+                form.querySelectorAll('[data-submit-locked="true"]').forEach(function (control) {
+                    control.disabled = false;
+                    delete control.dataset.submitLocked;
+                });
+            });
+        });
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

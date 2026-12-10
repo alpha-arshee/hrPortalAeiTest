@@ -1,18 +1,60 @@
-{% extends 'base.html' %}
+{% extends user.is_employee|yesno:"accounts/employee_base.html,base.html" %}
 {% load crispy_forms_tags %}
 
 {% block title %}Profile - Authentication System{% endblock %}
 
 {% block content %}
-<div class="profile-page">
+<div class="profile-page{% if user.is_employee %} employee-profile-page{% endif %}">
 
     <div class="container">
+
+        {% if user.is_employee %}
+        <div class="profile-page-heading">
+            <div>
+                <h1>My profile</h1>
+                <p>Home <i class="fas fa-chevron-right"></i> Profile</p>
+            </div>
+        </div>
 
         <!-- Profile Hero -->
         <div class="profile-hero">
 
-            <div class="profile-avatar-wrapper">
+            <div class="profile-hero-main">
+                <div class="profile-avatar-wrapper">
+                    {% if request.user.profile_picture %}
+                    <img id="profilePreview"
+                         src="{{ request.user.profile_picture.url }}"
+                         class="profile-avatar"
+                         alt="Profile">
+                    {% else %}
+                    <img id="profilePreview"
+                         src="/static/img/default-avatar.png"
+                         class="profile-avatar"
+                         alt="Profile">
+                    {% endif %}
+                </div>
 
+                <div class="profile-identity">
+                    <p class="profile-eyebrow">EMPLOYEE PROFILE</p>
+                    <h2 class="profile-name">
+                        {{ request.user.get_full_name|default:request.user.username }}
+                    </h2>
+                    <p class="profile-email">{{ request.user.email }}</p>
+                    <div class="profile-hero-meta">
+                        {% if request.user.designation %}
+                        <span><i class="fas fa-briefcase"></i>{{ request.user.designation }}</span>
+                        {% endif %}
+                        {% if request.user.department %}
+                        <span class="profile-badge"><i class="fas fa-building"></i>{{ request.user.department }}</span>
+                        {% endif %}
+                    </div>
+                    <p class="profile-picture-hint">Click your photo to preview a new one.</p>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="profile-hero">
+            <div class="profile-avatar-wrapper">
                 {% if request.user.profile_picture %}
                 <img id="profilePreview"
                      src="{{ request.user.profile_picture.url }}"
@@ -24,24 +66,14 @@
                      class="profile-avatar"
                      alt="Profile">
                 {% endif %}
-
             </div>
-
-            <h2 class="profile-name">
-                {{ request.user.get_full_name|default:request.user.username }}
-            </h2>
-
-            <p class="profile-email">
-                {{ request.user.email }}
-            </p>
-
+            <h2 class="profile-name">{{ request.user.get_full_name|default:request.user.username }}</h2>
+            <p class="profile-email">{{ request.user.email }}</p>
             {% if request.user.department %}
-            <span class="profile-badge">
-                {{ request.user.department }}
-            </span>
+            <span class="profile-badge">{{ request.user.department }}</span>
             {% endif %}
-
         </div>
+        {% endif %}
 
         <form method="post" enctype="multipart/form-data">
 
@@ -416,6 +448,339 @@ textarea.form-control{
         width:100%;
     }
 
+}
+
+.employee-shell .employee-profile-page {
+    max-width: 1540px;
+    min-height: calc(100vh - 120px);
+    margin: 0 auto;
+    padding: 28px clamp(16px, 2.5vw, 36px) 48px;
+    background: #f5f5f9;
+    color: #566a7f;
+}
+
+.employee-shell .employee-profile-page .container {
+    width: 100%;
+    max-width: none;
+    padding-right: 0;
+    padding-left: 0;
+}
+
+.employee-shell .profile-page-heading {
+    margin-bottom: 20px;
+}
+
+.employee-shell .profile-page-heading h1 {
+    margin: 0;
+    color: #566a7f;
+    font-size: 1.45rem;
+    font-weight: 600;
+}
+
+.employee-shell .profile-page-heading p {
+    margin: 5px 0 0;
+    color: #a1acb8;
+    font-size: 0.82rem;
+}
+
+.employee-shell .profile-page-heading i {
+    margin: 0 7px;
+    font-size: 0.65rem;
+}
+
+.employee-shell .employee-profile-page .profile-hero {
+    display: flex;
+    align-items: center;
+    margin-bottom: 20px;
+    padding: 24px 28px;
+    border: 1px solid #e4e6e8;
+    border-radius: 12px;
+    background: #fff;
+    color: #566a7f;
+    text-align: left;
+    box-shadow: 0 2px 6px rgba(67, 89, 113, 0.08);
+}
+
+.employee-shell .profile-hero-main {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    min-width: 0;
+}
+
+.employee-shell .employee-profile-page .profile-avatar {
+    width: 88px;
+    height: 88px;
+    margin: 0;
+    border: 3px solid rgba(105, 108, 255, 0.15);
+    box-shadow: none;
+}
+
+.employee-shell .profile-identity {
+    min-width: 0;
+}
+
+.employee-shell .profile-eyebrow {
+    margin: 0 0 5px;
+    color: #a1acb8;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+}
+
+.employee-shell .employee-profile-page .profile-name {
+    margin: 0;
+    color: #566a7f;
+    font-size: 1.25rem;
+}
+
+.employee-shell .employee-profile-page .profile-email {
+    margin: 4px 0 0;
+    color: #8592a3;
+    font-size: 0.86rem;
+    overflow-wrap: anywhere;
+}
+
+.employee-shell .profile-hero-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    color: #74809a;
+    font-size: 0.8rem;
+}
+
+.employee-shell .profile-hero-meta > span:not(.profile-badge) {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.employee-shell .profile-hero-meta > span:not(.profile-badge) i {
+    color: #696cff;
+}
+
+.employee-shell .employee-profile-page .profile-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin: 0;
+    padding: 5px 9px;
+    border-radius: 6px;
+    background: rgba(105, 108, 255, 0.1);
+    color: #696cff;
+    font-size: 0.75rem;
+}
+
+.employee-shell .profile-picture-hint {
+    margin: 8px 0 0;
+    color: #a1acb8;
+    font-size: 0.75rem;
+}
+
+.employee-shell .employee-profile-page .section-card {
+    margin-bottom: 18px;
+    padding: 22px 24px;
+    border: 1px solid #e4e6e8;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 2px 6px rgba(67, 89, 113, 0.06);
+}
+
+.employee-shell .employee-profile-page .section-header {
+    gap: 10px;
+    margin-bottom: 20px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #f0f1f3;
+    color: #566a7f;
+    font-size: 0.96rem;
+    font-weight: 650;
+}
+
+.employee-shell .employee-profile-page .section-header i {
+    display: grid;
+    width: 32px;
+    height: 32px;
+    place-items: center;
+    border-radius: 8px;
+    background: rgba(105, 108, 255, 0.1);
+    color: #696cff;
+    font-size: 0.9rem;
+}
+
+.employee-shell .employee-profile-page form .form-label {
+    margin-bottom: 7px;
+    color: #566a7f;
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+.employee-shell .employee-profile-page form .form-control,
+.employee-shell .employee-profile-page form .form-select {
+    min-height: 44px;
+    padding: 9px 12px;
+    border: 1px solid #dfe3e8;
+    border-radius: 8px;
+    background-color: #fff;
+    color: #566a7f;
+    font-size: 0.88rem;
+    box-shadow: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.employee-shell .employee-profile-page form .form-control:focus,
+.employee-shell .employee-profile-page form .form-select:focus {
+    border-color: #8d8fff;
+    box-shadow: 0 0 0 3px rgba(105, 108, 255, 0.12);
+}
+
+.employee-shell .employee-profile-page form select#id_department.form-select,
+.employee-shell .employee-profile-page form select#id_gender.form-select {
+    padding-right: 42px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%2374809a' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m3 6 5 5 5-5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    background-size: 14px 14px;
+    cursor: pointer;
+}
+
+.employee-shell .employee-profile-page form select#id_department.form-select option,
+.employee-shell .employee-profile-page form select#id_gender.form-select option {
+    background-color: #fff;
+    color: #566a7f;
+}
+
+.employee-shell .employee-profile-page form textarea.form-control {
+    min-height: 110px;
+}
+
+.employee-shell .employee-profile-page form input[type="file"].form-control {
+    padding: 7px;
+}
+
+.employee-shell .employee-profile-page .action-bar {
+    gap: 10px;
+    padding: 4px 0 12px;
+}
+
+.employee-shell .employee-profile-page .action-btn {
+    min-width: 150px;
+    min-height: 44px;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    font-weight: 600;
+}
+
+.employee-shell .employee-profile-page .action-btn.btn-primary {
+    border-color: #696cff;
+    background: #696cff;
+}
+
+.employee-shell .employee-profile-page .action-btn.btn-primary:hover {
+    border-color: #5558e8;
+    background: #5558e8;
+}
+
+.employee-shell .employee-profile-page .action-btn.btn-light {
+    border: 1px solid #e4e6e8;
+    background: #fff;
+    color: #566a7f;
+}
+
+.employee-dark-mode .employee-profile-page {
+    background: var(--employee-bg);
+    color: var(--employee-text);
+}
+
+.employee-dark-mode .profile-page-heading h1,
+.employee-dark-mode .employee-profile-page .profile-name,
+.employee-dark-mode .employee-profile-page .section-header,
+.employee-dark-mode .employee-profile-page form .form-label {
+    color: var(--employee-text);
+}
+
+.employee-dark-mode .profile-page-heading p,
+.employee-dark-mode .employee-profile-page .profile-email,
+.employee-dark-mode .profile-hero-meta,
+.employee-dark-mode .profile-picture-hint {
+    color: var(--employee-muted);
+}
+
+.employee-dark-mode .employee-profile-page .profile-hero,
+.employee-dark-mode .employee-profile-page .section-card,
+.employee-dark-mode .employee-profile-page .action-btn.btn-light {
+    border-color: var(--employee-border);
+    background: var(--employee-surface);
+}
+
+.employee-dark-mode .employee-profile-page .section-header {
+    border-color: var(--employee-border);
+}
+
+.employee-dark-mode .employee-profile-page form .form-control,
+.employee-dark-mode .employee-profile-page form .form-select {
+    border-color: var(--employee-border);
+    background-color: var(--employee-bg);
+    color: var(--employee-text);
+}
+
+.employee-dark-mode .employee-profile-page form select#id_department.form-select,
+.employee-dark-mode .employee-profile-page form select#id_gender.form-select {
+    color-scheme: dark;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23aeb8c5' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m3 6 5 5 5-5'/%3E%3C/svg%3E");
+}
+
+.employee-dark-mode .employee-profile-page form select#id_department.form-select option,
+.employee-dark-mode .employee-profile-page form select#id_gender.form-select option {
+    background-color: #34354b;
+    color: var(--employee-text);
+}
+
+@media (max-width: 767.98px) {
+    .employee-shell .employee-profile-page {
+        padding: 20px 16px 32px;
+    }
+
+    .employee-shell .employee-profile-page .profile-hero {
+        padding: 20px;
+    }
+
+    .employee-shell .profile-hero-main {
+        align-items: flex-start;
+        gap: 14px;
+    }
+
+    .employee-shell .employee-profile-page .profile-avatar {
+        width: 72px;
+        height: 72px;
+    }
+
+    .employee-shell .employee-profile-page .section-card {
+        padding: 18px;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .employee-shell .profile-page-heading h1 {
+        font-size: 1.25rem;
+    }
+
+    .employee-shell .employee-profile-page .profile-hero {
+        padding: 18px;
+    }
+
+    .employee-shell .profile-hero-main {
+        flex-direction: column;
+    }
+
+    .employee-shell .employee-profile-page .action-bar {
+        flex-direction: column-reverse;
+    }
+
+    .employee-shell .employee-profile-page .action-btn {
+        width: 100%;
+    }
 }
 
 </style>

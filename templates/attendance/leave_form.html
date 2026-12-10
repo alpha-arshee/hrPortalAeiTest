@@ -1,4 +1,4 @@
-{% extends 'base.html' %}
+{% extends user.is_employee|yesno:"accounts/employee_base.html,base.html" %}
 {% load static %}
 {% load crispy_forms_tags %}
 
@@ -208,7 +208,7 @@
             </h5>
 
             <span class="badge bg-primary">
-                {{ my_leaves|length }} Requests
+                {{ my_leaves_total }} Requests
             </span>
 
         </div>
@@ -219,7 +219,7 @@
 
             <div class="table-responsive">
 
-                <table class="table leave-table mb-0">
+                <table class="table leave-table mb-0" data-employee-table>
 
                     <thead>
 
@@ -369,7 +369,7 @@
 }
 
 .balance-card{
-    background:#fff;
+    background:#475569;;
     border-radius:18px;
     padding:24px;
     display:flex;

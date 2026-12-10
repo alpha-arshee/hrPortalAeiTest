@@ -259,7 +259,7 @@ def request_leave(request):
         form = LeaveRequestForm()
     # include current user's leave requests so they can view status/history
     try:
-        qs = Leave.objects.filter(user=request.user).order_by('-start_date')[:200]
+        qs = Leave.objects.filter(user=request.user).order_by('-start_date')
         my_leaves = []
         for lv in qs:
             try:
@@ -278,6 +278,7 @@ def request_leave(request):
         'left_unpaid_leaves': left_unpaid_leaves,
         'form': form,
         'my_leaves': my_leaves,
+        'my_leaves_total': len(my_leaves),
     }
     return render(request, 'attendance/leave_form.html', context)
 
