@@ -133,7 +133,7 @@ class UserRegistrationForm(UserCreationForm):
     )
     employee_id = forms.CharField(
         max_length=50,
-        required=False,
+        required=True,
         widget=forms.TextInput(attrs={'class': 'form-control'})
     )
     phone_number = forms.CharField(
