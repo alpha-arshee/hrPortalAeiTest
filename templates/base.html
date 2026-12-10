@@ -764,8 +764,14 @@
                             <li><a class="dropdown-item" href="{% url 'accounts:profile' %}">
                                 <i class="fas fa-user me-2"></i>Profile</a></li>
                             <li><hr class="dropdown-divider"></li>
-                            <li><a class="dropdown-item text-danger" href="{% url 'accounts:logout' %}">
-                                <i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
+                            <li>
+                                <form method="post" action="{% url 'accounts:logout' %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="dropdown-item text-danger">
+                                        <i class="fas fa-sign-out-alt me-2"></i>Logout
+                                    </button>
+                                </form>
+                            </li>
                         </ul>
                     </li>
                     {% else %}
@@ -825,6 +831,40 @@
                 bootstrap.Alert.getOrCreateInstance(el).close();
             });
         }, 5000);
+
+        document.addEventListener('submit', function (event) {
+            var form = event.target;
+            if (!(form instanceof HTMLFormElement) ||
+                form.method.toLowerCase() !== 'post' ||
+                event.defaultPrevented) {
+                return;
+            }
+
+            if (form.dataset.submitting === 'true') {
+                event.preventDefault();
+                return;
+            }
+
+            form.dataset.submitting = 'true';
+            Array.prototype.forEach.call(form.querySelectorAll('button, input'), function (control) {
+                if ((control.type === 'submit' || control.type === 'image') && !control.disabled) {
+                    control.dataset.submitLocked = 'true';
+                    setTimeout(function () {
+                        control.disabled = true;
+                    }, 0);
+                }
+            });
+        });
+
+        window.addEventListener('pageshow', function () {
+            document.querySelectorAll('form[data-submitting="true"]').forEach(function (form) {
+                delete form.dataset.submitting;
+                form.querySelectorAll('[data-submit-locked="true"]').forEach(function (control) {
+                    control.disabled = false;
+                    delete control.dataset.submitLocked;
+                });
+            });
+        });
     </script>
 
     {% block extra_js %}{% endblock %}

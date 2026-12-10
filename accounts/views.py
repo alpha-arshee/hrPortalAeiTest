@@ -238,6 +238,7 @@ def user_login(request):
 
 
 @login_required
+@require_http_methods(["POST"])
 def user_logout(request):
     """User logout view"""
     logout(request)
