@@ -519,15 +519,26 @@ def dashboard(request):
             
             # Sort by timestamp (most recent first) and limit to 5
             user_successful_logins.sort(key=lambda x: x.timestamp, reverse=True)
-            recent_logins = user_successful_logins[:5]
-            
+            recent_logins = user_successful_logins[:5]  
         except Exception:
             recent_logins = []
         
+        try:
+            leave_quota = LeaveQuota.objects.filter(
+                user=request.user,
+                year=date.today().year,
+            ).first()
+            left_paid_leaves = leave_quota.remaining_paid_leaves if leave_quota else 0
+        except Exception:
+            logger.exception('Failed to compute leave balance for user %s', request.user.id)
+            left_paid_leaves = 0
+
         context.update({
             'profile': profile,
             'recent_logins': recent_logins,
+            'left_paid_leaves': left_paid_leaves,
         })
+        
         # Also provide tax_info to the employee dashboard for PF display
         try:
             tax_info = request.user.taxinfo
