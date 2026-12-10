@@ -270,6 +270,7 @@
 
 </html> {% endcomment %}
 
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 
@@ -598,9 +599,10 @@
         }
     </style>
     {% block extra_css %}{% endblock %}
+    <link href="{% static 'css/saas_ui.css' %}" rel="stylesheet">
 </head>
 
-<body class="d-flex flex-column min-vh-100">
+<body class="d-flex flex-column min-vh-100 portal-shell">
 
     <!-- Navigation -->
     <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
@@ -752,6 +754,12 @@
                 <!-- ── Right nav: user / login ── -->
                 <ul class="navbar-nav">
                     {% if user.is_authenticated %}
+                    <li class="nav-item d-flex align-items-center">
+                        <button type="button" class="portal-theme-toggle" id="portalThemeToggle"
+                                aria-label="Switch to dark mode" title="Toggle dark mode" aria-pressed="false">
+                            <i class="far fa-moon" aria-hidden="true"></i>
+                        </button>
+                    </li>
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle d-flex align-items-center gap-2" href="#" role="button"
                             data-bs-toggle="dropdown" aria-expanded="false">
@@ -811,7 +819,7 @@
     {% endif %}
 
     <!-- Main Content -->
-    <main class="flex-grow-1">
+    <main class="flex-grow-1 portal-main">
         {% block content %}{% endblock %}
     </main>
 
@@ -830,6 +838,33 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
     <script>
+        (function () {
+            var body = document.body;
+            var toggle = document.getElementById('portalThemeToggle');
+
+            function applyTheme(isDark) {
+                body.classList.toggle('portal-dark-mode', isDark);
+                if (toggle) {
+                    toggle.innerHTML = isDark
+                        ? '<i class="far fa-sun" aria-hidden="true"></i>'
+                        : '<i class="far fa-moon" aria-hidden="true"></i>';
+                    toggle.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+                    toggle.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+                }
+            }
+
+            var savedTheme = window.localStorage.getItem('aei-portal-theme');
+            applyTheme(savedTheme === 'dark');
+
+            if (toggle) {
+                toggle.addEventListener('click', function () {
+                    var isDark = !body.classList.contains('portal-dark-mode');
+                    window.localStorage.setItem('aei-portal-theme', isDark ? 'dark' : 'light');
+                    applyTheme(isDark);
+                });
+            }
+        })();
+
         // Auto-dismiss alerts after 5 seconds
         setTimeout(function () {
             document.querySelectorAll('.alert').forEach(function (el) {

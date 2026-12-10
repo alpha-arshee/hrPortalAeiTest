@@ -4,7 +4,7 @@
 
 {% block content %}
 
-<div class="container-fluid py-4{% if user.is_employee %} user-payroll-page{% endif %}">
+<div class="container-fluid py-4 payroll-user-dashboard{% if user.is_employee %} user-payroll-page{% endif %}">
 
     <!-- Page Header -->
     <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center mb-4">
@@ -417,20 +417,27 @@
 
 <style>
 
-.summary-card {
-    border-radius: 14px;
+.payroll-user-dashboard {
+    min-height: 100%;
+    padding-bottom: 2rem;
+    color: #566a7f;
+    background: #f5f5f9;
+}
+
+.payroll-user-dashboard .summary-card {
+    border-radius: 12px;
     transition: all 0.2s ease;
 }
 
-.summary-card:hover {
+.payroll-user-dashboard .summary-card:hover {
     transform: translateY(-2px);
-    box-shadow: 0 .5rem 1rem rgba(0,0,0,.10) !important;
+    box-shadow: 0 .4rem .9rem rgba(67, 89, 113, .1) !important;
 }
 
-.summary-icon {
+.payroll-user-dashboard .summary-icon {
     width: 46px;
     height: 46px;
-    border-radius: 12px;
+    border-radius: 11px;
 
     display: flex;
     align-items: center;
@@ -439,43 +446,127 @@
     font-size: 20px;
 }
 
-.card {
-    border-radius: 14px;
+.payroll-user-dashboard .card {
+    overflow: hidden;
+    border: 1px solid #e4e6e8 !important;
+    border-radius: 12px;
+    background: #fff;
+    color: #566a7f;
+    box-shadow: 0 2px 8px rgba(67, 89, 113, .06) !important;
 }
 
-.card-header {
-    border-radius: 14px 14px 0 0 !important;
+.payroll-user-dashboard .card-header {
+    border-bottom: 1px solid #e4e6e8 !important;
+    background: #fff;
+    color: #566a7f;
 }
 
-.table th {
-    font-size: 13px;
-    font-weight: 600;
+.payroll-user-dashboard .table {
+    color: #566a7f;
+}
+
+.payroll-user-dashboard .table th {
+    padding-top: .9rem;
+    padding-bottom: .9rem;
+    border-bottom-color: #e4e6e8;
+    background: #f5f5f9;
+    color: #566a7f;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .035em;
+    text-transform: uppercase;
     white-space: nowrap;
 }
 
-.table td {
+.payroll-user-dashboard .table td {
+    padding-top: .85rem;
+    padding-bottom: .85rem;
+    border-color: #eef0f2;
     font-size: 14px;
+    vertical-align: middle;
 }
 
-.badge {
+.payroll-user-dashboard .badge {
     font-weight: 500;
 }
 
-.empty-icon {
+.payroll-user-dashboard .empty-icon {
     width: 70px;
     height: 70px;
     margin: auto;
 
     border-radius: 50%;
 
-    background: #f1f3f5;
-    color: #6c757d;
+    background: #f5f5f9;
+    color: #8592a3;
 
     display: flex;
     align-items: center;
     justify-content: center;
 
     font-size: 28px;
+}
+
+.payroll-user-dashboard .btn {
+    border-radius: 8px;
+    font-weight: 600;
+}
+
+.payroll-user-dashboard .btn-primary {
+    border-color: #696cff;
+    background: #696cff;
+}
+
+.payroll-user-dashboard .btn-primary:hover {
+    border-color: #5f61e6;
+    background: #5f61e6;
+}
+
+.payroll-user-dashboard .btn-outline-primary {
+    border-color: #696cff;
+    color: #696cff;
+}
+
+.payroll-user-dashboard .btn-outline-primary:hover {
+    border-color: #696cff;
+    background: #696cff;
+    color: #fff;
+}
+
+.employee-shell.employee-dark-mode .employee-content .payroll-user-dashboard {
+    background: transparent;
+    color: var(--employee-text);
+}
+
+.employee-shell.employee-dark-mode .employee-content .payroll-user-dashboard .card,
+.employee-shell.employee-dark-mode .employee-content .payroll-user-dashboard .card-header {
+    border-color: var(--employee-border) !important;
+    background-color: var(--employee-surface) !important;
+    color: var(--employee-text);
+}
+
+.employee-shell.employee-dark-mode .employee-content .payroll-user-dashboard .table,
+.employee-shell.employee-dark-mode .employee-content .payroll-user-dashboard .table th,
+.employee-shell.employee-dark-mode .employee-content .payroll-user-dashboard .table td {
+    border-color: var(--employee-border);
+    background-color: var(--employee-surface);
+    color: var(--employee-text);
+}
+
+.employee-shell.employee-dark-mode .employee-content .payroll-user-dashboard .text-muted,
+.employee-shell.employee-dark-mode .employee-content .payroll-user-dashboard small {
+    color: var(--employee-muted) !important;
+}
+
+.employee-shell.employee-dark-mode .employee-content .payroll-user-dashboard .badge.bg-light {
+    border-color: var(--employee-border) !important;
+    background-color: #34354b !important;
+    color: var(--employee-text) !important;
+}
+
+.employee-shell.employee-dark-mode .employee-content .payroll-user-dashboard .empty-icon {
+    background: #34354b;
+    color: var(--employee-muted);
 }
 
 .employee-shell.employee-dark-mode .employee-content .user-payroll-page .card-header.bg-white {
@@ -492,12 +583,12 @@
 
 @media (max-width: 576px) {
 
-    .container-fluid {
+    .payroll-user-dashboard {
         padding-left: 15px;
         padding-right: 15px;
     }
 
-    .table {
+    .payroll-user-dashboard .table {
         min-width: 700px;
     }
 

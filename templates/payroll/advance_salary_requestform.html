@@ -4,7 +4,7 @@
 
 {% block content %}
 
-<div class="container-fluid py-4{% if user.is_employee %} advance-salary-page{% endif %}">
+<div class="container-fluid py-4 payroll-advance-request-page{% if user.is_employee %} advance-salary-page{% endif %}">
 
     <!-- Page Header -->
     <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center mb-4">
@@ -431,89 +431,185 @@
 
 <style>
 
-.card {
-    border-radius: 14px;
+.payroll-advance-request-page {
+    min-height: 100%;
+    padding-bottom: 2rem;
+    color: #566a7f;
 }
 
-.card-header {
-    border-radius: 14px 14px 0 0 !important;
+.payroll-advance-request-page .card {
+    overflow: hidden;
+    border: 1px solid #e4e6e8 !important;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 2px 8px rgba(67, 89, 113, .06) !important;
 }
 
-.form-control,
-.form-select {
-    min-height: 45px;
-    border-radius: 10px;
+.payroll-advance-request-page .card-header {
+    border-bottom: 1px solid #e4e6e8;
 }
 
-textarea.form-control {
+.payroll-advance-request-page .card-header.bg-primary {
+    border: 0;
+    background: #696cff !important;
+}
+
+.payroll-advance-request-page .form-control,
+.payroll-advance-request-page .form-select {
+    min-height: 44px;
+    border-color: #e4e6e8;
+    border-radius: 8px;
+    color: #566a7f;
+}
+
+.payroll-advance-request-page textarea.form-control {
     min-height: 120px;
 }
 
-.input-group .form-control {
-    border-radius: 0 10px 10px 0;
+.payroll-advance-request-page .form-control:focus,
+.payroll-advance-request-page .form-select:focus {
+    border-color: #696cff;
+    box-shadow: 0 0 0 .2rem rgba(105, 108, 255, .16);
 }
 
-.input-group-text {
-    border-radius: 10px 0 0 10px;
-    background: #f8f9fa;
+.payroll-advance-request-page .input-group .form-control {
+    border-radius: 0 8px 8px 0;
+}
+
+.payroll-advance-request-page .input-group-text {
+    border-color: #e4e6e8;
+    border-radius: 8px 0 0 8px;
+    background: #f5f5f9;
+    color: #566a7f;
     font-weight: 600;
 }
 
-.btn {
-    border-radius: 10px;
-    padding: .6rem 1.2rem;
+.payroll-advance-request-page .btn {
+    border-radius: 8px;
+    padding: .6rem 1.1rem;
+    font-weight: 600;
 }
 
-.table th {
-    font-size: 13px;
-    font-weight: 600;
+.payroll-advance-request-page .btn-primary {
+    border-color: #696cff;
+    background: #696cff;
+}
+
+.payroll-advance-request-page .btn-primary:hover {
+    border-color: #5f61e6;
+    background: #5f61e6;
+}
+
+.payroll-advance-request-page .btn-outline-primary {
+    border-color: #696cff;
+    color: #696cff;
+}
+
+.payroll-advance-request-page .btn-outline-primary:hover {
+    border-color: #696cff;
+    background: #696cff;
+    color: #fff;
+}
+
+.payroll-advance-request-page .table {
+    color: #566a7f;
+}
+
+.payroll-advance-request-page .table th {
+    border-bottom-color: #e4e6e8;
+    background: #f5f5f9;
+    color: #566a7f;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .035em;
+    text-transform: uppercase;
     white-space: nowrap;
 }
 
-.table td {
+.payroll-advance-request-page .table td {
+    border-color: #eef0f2;
     font-size: 14px;
 }
 
-.info-icon {
+.payroll-advance-request-page .info-icon {
     width: 42px;
     height: 42px;
     min-width: 42px;
     border-radius: 10px;
-
     display: flex;
     align-items: center;
     justify-content: center;
-
     font-size: 17px;
 }
 
-.empty-icon {
+.payroll-advance-request-page .empty-icon {
     width: 70px;
     height: 70px;
     margin: auto;
-
     border-radius: 50%;
-
-    background: #f1f3f5;
-    color: #6c757d;
-
+    background: #f5f5f9;
+    color: #8592a3;
     display: flex;
     align-items: center;
     justify-content: center;
-
     font-size: 28px;
 }
 
-.employee-shell.employee-dark-mode .employee-content .advance-salary-page .card-header.bg-white {
+.employee-shell.employee-dark-mode .employee-content .payroll-advance-request-page {
+    color: var(--employee-text);
+}
+
+.employee-shell.employee-dark-mode .employee-content .payroll-advance-request-page .card,
+.employee-shell.employee-dark-mode .employee-content .payroll-advance-request-page .input-group-text {
+    border-color: var(--employee-border) !important;
+    background-color: var(--employee-surface);
+    color: var(--employee-text);
+}
+
+.employee-shell.employee-dark-mode .employee-content .payroll-advance-request-page .card-header.bg-primary {
+    background: #696cff !important;
+    color: #fff;
+}
+
+.employee-shell.employee-dark-mode .employee-content .payroll-advance-request-page .form-control,
+.employee-shell.employee-dark-mode .employee-content .payroll-advance-request-page .form-select {
+    border-color: var(--employee-border);
+    background-color: #292a3d;
+    color: var(--employee-text);
+}
+
+.employee-shell.employee-dark-mode .employee-content .payroll-advance-request-page .form-control::placeholder {
+    color: var(--employee-muted);
+}
+
+.employee-shell.employee-dark-mode .employee-content .payroll-advance-request-page .card-header.bg-white {
     border-color: var(--employee-border);
     background-color: var(--employee-surface) !important;
     color: var(--employee-text);
 }
 
-.employee-shell.employee-dark-mode .employee-content .advance-salary-page .card-header.bg-white .badge.bg-light {
+.employee-shell.employee-dark-mode .employee-content .payroll-advance-request-page .card-header.bg-white .badge.bg-light {
     border-color: var(--employee-border) !important;
     background-color: #34354b !important;
     color: var(--employee-text) !important;
+}
+
+.employee-shell.employee-dark-mode .employee-content .payroll-advance-request-page .table,
+.employee-shell.employee-dark-mode .employee-content .payroll-advance-request-page .table td,
+.employee-shell.employee-dark-mode .employee-content .payroll-advance-request-page .table th {
+    border-color: var(--employee-border);
+    background-color: var(--employee-surface);
+    color: var(--employee-text);
+}
+
+.employee-shell.employee-dark-mode .employee-content .payroll-advance-request-page .text-muted,
+.employee-shell.employee-dark-mode .employee-content .payroll-advance-request-page .form-text {
+    color: var(--employee-muted) !important;
+}
+
+.employee-shell.employee-dark-mode .employee-content .payroll-advance-request-page .empty-icon {
+    background: #34354b;
+    color: var(--employee-muted);
 }
 
 </style>

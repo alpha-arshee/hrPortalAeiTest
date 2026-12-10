@@ -12,6 +12,56 @@
         flex: 1 1 auto;
     }
 
+    .login-wrapper {
+        min-height: calc(100vh - 56px);
+        background: #f5f5f9;
+        color: #566a7f;
+    }
+
+    .login-wrapper .login-card,
+    .login-wrapper > .row > div > .row .card {
+        overflow: hidden;
+        border: 1px solid #e4e6e8;
+        border-radius: 12px;
+        box-shadow: 0 3px 12px rgba(67, 89, 113, 0.1) !important;
+    }
+
+    .login-wrapper .login-card > .card-header {
+        border-color: #5558e8;
+        background: #5558e8 !important;
+    }
+
+    .login-wrapper .login-card > .card-footer {
+        border-top-color: #e4e6e8;
+        background: #f5f5f9 !important;
+        color: #566a7f;
+    }
+
+    .login-wrapper .form-control {
+        min-height: 44px;
+        border-color: #e4e6e8;
+        border-radius: 8px;
+    }
+
+    .login-wrapper .form-control:focus {
+        border-color: #696cff;
+        box-shadow: 0 0 0 3px rgba(105, 108, 255, 0.14);
+    }
+
+    .login-wrapper .btn-primary {
+        border-color: #5558e8;
+        background: #5558e8;
+    }
+
+    .login-wrapper .btn-primary:hover {
+        border-color: #484bc9;
+        background: #484bc9;
+    }
+
+    .login-wrapper a {
+        color: #5558e8;
+    }
+
     /* Soften card on mobile */
     @media (max-width: 575.98px) {
         .login-card {

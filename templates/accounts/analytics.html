@@ -28,6 +28,69 @@
         border-radius: 50%;
     }
 
+    .analytics-page {
+        color: #566a7f;
+    }
+
+    .analytics-page .page-header h4 {
+        color: #566a7f;
+        font-weight: 600;
+    }
+
+    .analytics-page .card {
+        border: 1px solid #e4e6e8;
+        border-radius: 12px;
+        box-shadow: 0 2px 6px rgba(67, 89, 113, 0.08);
+    }
+
+    .analytics-page .card-header {
+        border-bottom-color: #e4e6e8;
+        background: #fff;
+        color: #566a7f;
+    }
+
+    .analytics-page .recent-registration-item {
+        border-color: #e4e6e8;
+        background-color: #fff;
+        color: #566a7f;
+    }
+
+    .portal-shell.portal-dark-mode .analytics-page .recent-registration-item {
+        border-color: #414258;
+        background-color: #1e1e2d !important;
+        color: #d5d7e3 !important;
+    }
+
+    .analytics-page .kpi-card {
+        border-left-color: #696cff;
+    }
+
+    .analytics-page .text-primary,
+    .analytics-page .btn-primary {
+        color: #696cff !important;
+    }
+
+    .analytics-page .btn-primary {
+        border-color: #5558e8;
+        background: #5558e8;
+        color: #fff !important;
+    }
+
+    .analytics-page .btn-primary:hover {
+        border-color: #484bc9;
+        background: #484bc9;
+    }
+
+    .analytics-page .table {
+        --bs-table-color: #566a7f;
+        --bs-table-border-color: #e4e6e8;
+    }
+
+    .analytics-page .table-light {
+        --bs-table-bg: #f5f5f9;
+        --bs-table-color: #566a7f;
+    }
+
     /* Truncate user-agent on mobile */
     .ua-cell {
         max-width: 160px;
@@ -53,7 +116,7 @@
 {% endblock %}
 
 {% block content %}
-<div class="container-fluid py-3 py-md-4">
+<div class="container-fluid py-3 py-md-4 analytics-page">
 
     <!-- Page Header -->
     <div class="d-flex justify-content-between align-items-center page-header mb-4">
@@ -213,7 +276,7 @@
                     {% if recent_registrations %}
                     <div class="list-group list-group-flush">
                         {% for employee in recent_registrations %}
-                        <div class="list-group-item d-flex justify-content-between align-items-center px-3 py-2">
+                        <div class="list-group-item recent-registration-item d-flex justify-content-between align-items-center px-3 py-2">
                             <div class="d-flex align-items-center gap-2">
                                 {% if employee.profile_picture %}
                                     <img src="{{ employee.profile_picture.url }}"
@@ -330,7 +393,7 @@ document.addEventListener('DOMContentLoaded', function () {
             type: 'bar',
             data: {
                 labels: gradeLabels,
-                datasets: [{ label: 'Employees', data: gradeData, backgroundColor: '#4e73df', borderRadius: 4 }]
+                datasets: [{ label: 'Employees', data: gradeData, backgroundColor: '#696cff', borderRadius: 6 }]
             },
             options: {
                 responsive: true,
@@ -350,7 +413,7 @@ document.addEventListener('DOMContentLoaded', function () {
             type: 'bar',
             data: {
                 labels: deptLabels,
-                datasets: [{ label: 'Employees', data: deptData, backgroundColor: '#2e59d9', borderRadius: 4 }]
+                datasets: [{ label: 'Employees', data: deptData, backgroundColor: '#696cff', borderRadius: 6 }]
             },
             options: {
                 responsive: true,

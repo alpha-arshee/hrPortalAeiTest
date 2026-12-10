@@ -1,0 +1,205 @@
+AEI HRMS UI/UX DESIGN GUIDE
+==========================
+
+Purpose
+-------
+Use this guide when building or updating any employee, HR, or admin page.
+The interface should feel like one professional SaaS product while keeping
+the current Django templates, routes, data, permissions, and workflows intact.
+Sneat is a visual reference, not a reason to replace the current stack.
+
+
+1. EXPERIENCE PRINCIPLES
+------------------------
+
+Visual hierarchy
+  - Give every page one clear title and a short description or breadcrumb.
+  - Put the most important action near the page title or the content it affects.
+  - Use headings, spacing, and card grouping to show what belongs together.
+  - Keep labels visually secondary to values and actions.
+
+Consistency
+  - Reuse the same palette, typography, radii, form controls, cards, and status
+    treatments across accounts, attendance, payroll, and administration.
+  - Keep the employee and HR navigation appropriate to each role, but make
+    their page components feel like part of the same application.
+  - Prefer existing shared styles over one-off inline declarations.
+
+Clarity and low cognitive load
+  - Use concise labels and plain language for actions and statuses.
+  - Group long forms into named sections; do not present one uninterrupted
+    wall of inputs.
+  - Use whitespace to separate content rather than adding extra borders,
+    colors, or decorative elements.
+  - Show empty states and validation feedback near the affected content.
+
+Feedback and affordances
+  - Buttons and links should look actionable and have visible hover and focus
+    states.
+  - Keep success, pending, rejected, and informational states distinguishable.
+  - Retain loading, validation, confirmation, and error behavior already
+    implemented by the application.
+  - Never make a visual refresh change what an action submits or where it goes.
+
+Responsive design
+  - Build desktop layouts with CSS grid or Bootstrap rows, then collapse them
+    cleanly on tablets and phones.
+  - Let data tables scroll horizontally on narrow screens instead of clipping
+    columns or shrinking text until it is unreadable.
+  - Stack page actions and filter controls when space is limited.
+  - Check long names, emails, IDs, and labels for wrapping and overflow.
+
+Accessibility
+  - Use semantic headings in order and label every form control.
+  - Keep keyboard focus clearly visible; do not remove outlines without a
+    replacement.
+  - Use sufficient text/background contrast in both themes.
+  - Do not communicate status by color alone; include the status text.
+  - Give icon-only buttons accessible names and mark decorative icons as hidden
+    from assistive technology where appropriate.
+
+
+2. DESIGN TOKENS
+----------------
+
+Use the shared tokens from static/css/saas_ui.css for HR/admin pages and the
+matching employee tokens in static/css/employee_portal.css.
+
+Light theme
+  Accent:          #696cff
+  Accent hover:    #5f61e6
+  Page canvas:     #f5f5f9
+  Surface/card:    #ffffff
+  Primary text:    #566a7f
+  Muted text:      #8592a3
+  Borders:         #e4e6e8
+  Card radius:     12px
+  Small shadow:    0 2px 8px rgba(67, 89, 113, 0.08)
+
+Dark theme
+  Canvas:          #1e1e2d
+  Surface/card:    #2b2c40
+  Elevated surface:#34354b
+  Primary text:    #d5d7e3
+  Muted text:      #a3a6b7
+  Borders:         #414258
+
+Status color guidance
+  Success/approved/paid: green treatment with an explicit status label.
+  Pending/review:        amber treatment with an explicit status label.
+  Rejected/error:        red treatment with an explicit status label.
+  Neutral/information:   accent or muted treatment with an explicit label.
+
+Do not introduce a new accent color for an individual page unless a genuine
+semantic status requires it. Avoid using bright saturated backgrounds for
+large surfaces; reserve accent colors for primary actions, icons, focus, and
+small status indicators.
+
+
+3. PAGE LAYOUT PATTERN
+----------------------
+
+Standard authenticated page
+  1. Page title and optional breadcrumb/date/actions.
+  2. Optional concise employee/account context.
+  3. Summary metrics or filters when relevant.
+  4. Main task content in one or more cards.
+  5. Empty state, pagination, or secondary actions as needed.
+
+Dashboard
+  - Keep summary metrics compact and easy to scan.
+  - Use cards for related information, not as decoration around every element.
+  - Avoid duplicating the same information in profile summaries and metric
+    cards.
+  - Put quick actions where users can find them without displacing core data.
+
+Forms
+  - Group related fields into sections such as personal, contact, employment,
+    and address information.
+  - Use consistent label spacing, input height, border, radius, and focus ring.
+  - Keep required indicators, help text, field errors, and non-field errors.
+  - Keep CSRF tokens, field names, POST/GET methods, upload encodings, and
+    submit actions unchanged.
+  - On small screens, stack actions and inputs rather than forcing narrow
+    columns.
+
+Tables
+  - Use a clear header row, readable cell spacing, consistent status badges,
+    and a responsive overflow wrapper.
+  - Keep search, filters, pagination, sorting, and action columns functional.
+  - Use hover feedback only when it improves row tracking.
+  - In dark mode, keep row text readable and ensure the hovered row does not
+    flash to a light background. The shared employee and HR themes keep dark
+    rows on the same dark surface during hover.
+
+Navigation
+  - Keep navigation labels predictable and grouped by task area.
+  - Make the active section clear without relying on hover.
+  - Keep role-specific links and permissions intact.
+  - Ensure dropdowns and mobile navigation remain keyboard accessible.
+
+
+4. IMPLEMENTATION RULES FOR THIS DJANGO PROJECT
+------------------------------------------------
+
+  - Continue using Django template inheritance and the existing base templates.
+  - Do not replace templates with React or another frontend framework.
+  - Do not change models, views, APIs, routes, permissions, or business logic
+    for a visual-only request.
+  - Reuse existing context variables and template form objects.
+  - Preserve {% csrf_token %}, form methods, enctype, input names, URL tags,
+    error loops, and existing JavaScript behavior.
+  - Keep employee-only styles scoped to the employee shell and HR/admin styles
+    scoped to the shared portal shell where possible.
+  - Keep CSS in the relevant shared static stylesheet or a clearly scoped
+    page stylesheet; avoid broad selectors that unexpectedly restyle unrelated
+    modules.
+  - Use vanilla JavaScript only when the page already needs interaction. Do not
+    add dependencies for visual polish.
+  - Keep dark-mode selectors paired with the right shell and use the shared
+    theme variables rather than hard-coded light backgrounds. The HR/admin
+    theme toggle persists its preference in browser storage.
+  - Treat Bootstrap utility classes such as bg-white and bg-light carefully:
+    they may use !important and can override dark-mode styles.
+
+
+5. REVIEW CHECKLIST
+-------------------
+
+Before calling a page complete, verify:
+  [ ] The employee and HR/admin versions still use the correct shell.
+  [ ] Existing URLs, permissions, form actions, and context variables remain.
+  [ ] CSRF, validation errors, success/error messages, and empty states remain.
+  [ ] All table columns and actions are still present and usable.
+  [ ] The layout works at desktop, tablet, and phone widths.
+  [ ] Light and dark themes have readable text, borders, inputs, and headers.
+  [ ] Hover and keyboard-focus states do not reduce contrast.
+  [ ] There is no horizontal page overflow or clipped content.
+  [ ] No unrelated backend or HR/employee behavior was changed.
+  [ ] Run the smallest relevant template, lint, or browser check available.
+
+
+6. QUICK REUSABLE COMPONENT EXAMPLE
+-----------------------------------
+
+Use existing template context and route tags; this is a visual structure only:
+
+<section class="page-heading">
+    <div>
+        <h1>Page title</h1>
+        <p>Short description or breadcrumb</p>
+    </div>
+    <a class="btn btn-primary" href="{% url 'existing:route' %}">
+        Primary action
+    </a>
+</section>
+
+<section class="card">
+    <header class="card-header">Related information</header>
+    <div class="card-body">
+        Existing template data and controls go here.
+    </div>
+</section>
+
+Do not copy this example literally if a page already has a suitable layout.
+Reuse its principles and preserve the page's actual routes and workflow.

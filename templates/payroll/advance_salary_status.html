@@ -5,6 +5,67 @@
 {% block extra_css %}
 {% if user.is_employee %}
 <style>
+    .payroll-status-page {
+        min-height: 100%;
+        padding-bottom: 2rem;
+        color: #566a7f;
+    }
+
+    .payroll-status-page .card {
+        overflow: hidden;
+        border: 1px solid #e4e6e8 !important;
+        border-radius: 12px;
+        background: #fff;
+        box-shadow: 0 2px 8px rgba(67, 89, 113, .06) !important;
+    }
+
+    .payroll-status-page .card-header.bg-primary {
+        border: 0;
+        background: #696cff !important;
+    }
+
+    .payroll-status-page .border.rounded {
+        border-color: #e4e6e8 !important;
+        border-radius: 10px !important;
+        background: #fff;
+    }
+
+    .payroll-status-page .btn {
+        border-radius: 8px;
+        font-weight: 600;
+    }
+
+    .payroll-status-page .btn-secondary {
+        border-color: #696cff;
+        background: #696cff;
+        color: #fff;
+    }
+
+    .payroll-status-page .btn-secondary:hover {
+        border-color: #5f61e6;
+        background: #5f61e6;
+    }
+
+    .employee-shell.employee-dark-mode .employee-content .payroll-status-page {
+        color: var(--employee-text);
+    }
+
+    .employee-shell.employee-dark-mode .employee-content .payroll-status-page .card,
+    .employee-shell.employee-dark-mode .employee-content .payroll-status-page .border.rounded {
+        border-color: var(--employee-border) !important;
+        background: var(--employee-surface);
+        color: var(--employee-text);
+    }
+
+    .employee-shell.employee-dark-mode .employee-content .payroll-status-page .card-header.bg-primary {
+        background: #696cff !important;
+        color: #fff;
+    }
+
+    .employee-shell.employee-dark-mode .employee-content .payroll-status-page .text-muted {
+        color: var(--employee-muted) !important;
+    }
+
     .employee-shell.employee-dark-mode .employee-content .advance-salary-status-page .card-footer.bg-light {
         border-color: var(--employee-border);
         background-color: var(--employee-surface) !important;
@@ -19,7 +80,7 @@
 {% endblock %}
 
 {% block content %}
-<div class="container py-4{% if user.is_employee %} advance-salary-status-page{% endif %}">
+<div class="container py-4 payroll-status-page{% if user.is_employee %} advance-salary-status-page{% endif %}">
 
     <!-- Page Header -->
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-4">

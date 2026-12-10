@@ -188,6 +188,72 @@
         margin-right: 6px;
     }
 
+    .user-detail-page {
+        max-width: 1540px;
+        margin: 0 auto;
+        padding: 28px clamp(16px, 2.5vw, 36px) 48px !important;
+        color: #566a7f;
+    }
+
+    .user-detail-page .page-header,
+    .user-detail-page .card {
+        border-color: #e4e6e8;
+        border-radius: 12px;
+        box-shadow: 0 2px 6px rgba(67, 89, 113, 0.08);
+    }
+
+    .user-detail-page .page-header h2,
+    .user-detail-page .card-header {
+        color: #566a7f;
+    }
+
+    .user-detail-page .card-header {
+        border-bottom-color: #e4e6e8;
+        background: #fff;
+    }
+
+    .user-detail-page .card-header i,
+    .user-detail-page .list-item:before {
+        color: #696cff;
+    }
+
+    .user-detail-page .info-table tbody tr,
+    .user-detail-page .section-title {
+        border-color: #e4e6e8;
+    }
+
+    .user-detail-page .info-table th,
+    .user-detail-page .empty-state {
+        color: #8592a3;
+    }
+
+    .user-detail-page .info-table td,
+    .user-detail-page .list-item {
+        color: #566a7f;
+        overflow-wrap: anywhere;
+    }
+
+    .user-detail-page .skill-tag {
+        border-color: rgba(105, 108, 255, 0.2);
+        border-radius: 20px;
+        background: rgba(105, 108, 255, 0.1);
+        color: #5558e8;
+    }
+
+    .user-detail-page .btn-primary {
+        background: #5558e8;
+    }
+
+    .user-detail-page .btn-primary:hover {
+        background: #484bc9;
+    }
+
+    @media (max-width: 575.98px) {
+        .user-detail-page {
+            padding: 20px 14px 32px !important;
+        }
+    }
+
     @media (max-width: 768px) {
         .page-header {
             flex-direction: column;
@@ -226,7 +292,7 @@
 {% endblock %}
 
 {% block content %}
-<div style="padding: 20px 16px;">
+<div class="user-detail-page" style="padding: 20px 16px;">
 
     <!-- Page Header -->
     <div class="page-header">

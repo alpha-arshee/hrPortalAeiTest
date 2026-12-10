@@ -3,13 +3,91 @@
 
 {% block title %}Department Settings - AEI HR System{% endblock %}
 
+{% block extra_css %}
+<style>
+	.department-settings-page {
+		color: #566a7f;
+	}
+
+	.department-settings-page .card {
+		overflow: hidden;
+		border: 1px solid #e4e6e8;
+		border-radius: 12px;
+		box-shadow: 0 2px 6px rgba(67, 89, 113, 0.08) !important;
+	}
+
+	.department-settings-page .department-list-header {
+		border-color: #5558e8 !important;
+		background: #5558e8 !important;
+		color: #fff !important;
+	}
+
+	.portal-shell.portal-dark-mode .department-settings-page .department-list-header {
+		border-color: #414258 !important;
+		background: #34354b !important;
+		color: #d5d7e3 !important;
+	}
+
+	.department-settings-page .card-header.bg-light {
+		background: #f5f5f9 !important;
+		color: #566a7f;
+	}
+
+	.department-settings-page .form-control,
+	.department-settings-page .form-select {
+		border-color: #e4e6e8;
+		border-radius: 8px;
+	}
+
+	.department-settings-page .form-control:focus,
+	.department-settings-page .form-select:focus {
+		border-color: #696cff;
+		box-shadow: 0 0 0 3px rgba(105, 108, 255, 0.14);
+	}
+
+	.portal-shell .department-settings-page .btn-primary {
+		border-color: #5558e8 !important;
+		background: #5558e8 !important;
+		color: #fff !important;
+	}
+
+	.portal-shell .department-settings-page .btn-primary:hover,
+	.portal-shell .department-settings-page .btn-primary:focus-visible {
+		border-color: #484bc9 !important;
+		background: #484bc9 !important;
+		color: #fff !important;
+	}
+
+	.department-settings-page .department-badge {
+		border: 1px solid #d5d7ff;
+		background: #e9eaff;
+		color: #4f52ce;
+	}
+
+	.portal-shell.portal-dark-mode .department-settings-page .department-badge {
+		border-color: #555774;
+		background: #34354b;
+		color: #d5d7e3;
+	}
+	.dep-header h1 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+	}
+</style>
+{% endblock %}
+
 {% block content %}
-<div class="container py-4">
+<div class="container py-4 department-settings-page">
 	<div class="row justify-content-center">
 		<div class="col-12 col-lg-9 col-xl-8">
 			<div class="d-flex justify-content-between align-items-center mb-3">
-				<div>
-					<h4 class="mb-1">Department Settings</h4>
+				<div class="dep-header">
+					<h1 class="mb-1">Department Settings</h1>
 					<p class="text-muted mb-0">Manage the shared department list used in employee dropdowns.</p>
 				</div>
 				<a href="{% url 'accounts:employee_management' %}" class="btn btn-outline-secondary btn-sm">
@@ -18,7 +96,7 @@
 			</div>
 
 			<div class="card shadow-sm mb-4">
-				<div class="card-header bg-primary text-white">
+				<div class="card-header department-list-header">
 					<strong>Shared Department List</strong>
 				</div>
 				<div class="card-body">
@@ -43,7 +121,7 @@
 					{% if department_list %}
 						<div class="d-flex flex-wrap gap-2">
 							{% for department in department_list %}
-								<span class="badge rounded-pill bg-info text-dark fs-6 px-3 py-2">
+								<span class="badge department-badge fs-6 px-3 py-2">
 									{{ department }}
 								</span>
 							{% endfor %}
