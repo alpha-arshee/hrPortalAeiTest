@@ -419,7 +419,7 @@
       <div class="table-scroll">
         <table class="dash-table">
           <thead>
-            <tr><th>Employee</th><th>Date</th><th>Time</th><th>Status</th></tr>
+            <tr><th>Employee</th><th>Date</th><th>Time</th><th>Status</th><th>Location</th></tr>
           </thead>
           <tbody>
             {% for log in recent_attendance_logs %}
@@ -432,7 +432,35 @@
               <td>{% if log.punch_date %}{{ log.punch_date|date:"M d" }}{% else %}—{% endif %}</td>
               <td>{% if log.punch_time %}{{ log.punch_time }}{% else %}—{% endif %}</td>
               <td>{% if log.status %}{{ log.status }}{% else %}—{% endif %}</td>
+              <td>
+                {% if log.location_address %}{{ log.location_address }}<br>{% endif %}
+                {% if log.longitude is not None or log.latitude is not None %}
+                  Longitude: {{ log.longitude }}, Latitude: {{ log.latitude }}
+                {% elif not log.location_address %}
+                  —
+                {% endif %}
+              </td>
             </tr>
+            {% if log.punch_out_time %}
+            <tr>
+              <td>
+                {% if log.user %}{{ log.user.get_full_name|default:log.user.username }}
+                {% elif log.first_name %}{{ log.first_name }}
+                {% else %}{{ log.employee_id }}{% endif %}
+              </td>
+              <td>{% if log.punch_out_date %}{{ log.punch_out_date|date:"M d" }}{% else %}{{ log.punch_date|date:"M d" }}{% endif %}</td>
+              <td>{{ log.punch_out_time }}</td>
+              <td>OUT</td>
+              <td>
+                {% if log.punch_out_location_address %}{{ log.punch_out_location_address }}<br>{% endif %}
+                {% if log.punch_out_longitude is not None or log.punch_out_latitude is not None %}
+                  Longitude: {{ log.punch_out_longitude }}, Latitude: {{ log.punch_out_latitude }}
+                {% elif not log.punch_out_location_address %}
+                  Location not captured
+                {% endif %}
+              </td>
+            </tr>
+            {% endif %}
             {% endfor %}
           </tbody>
         </table>
@@ -822,6 +850,7 @@
                                     <th>Date</th>
                                     <th>Time</th>
                                     <th>Status</th>
+                                    <th>Location</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -839,7 +868,39 @@
                                     <td>{% if log.punch_date %}{{ log.punch_date|date:"M d" }}{% else %}-{% endif %}</td>
                                     <td>{% if log.punch_time %}{{ log.punch_time }}{% else %}-{% endif %}</td>
                                     <td>{% if log.status %}{{ log.status }}{% else %}-{% endif %}</td>
+                                    <td>
+                                        {% if log.location_address %}{{ log.location_address }}<br>{% endif %}
+                                        {% if log.longitude is not None or log.latitude is not None %}
+                                            Longitude: {{ log.longitude }}, Latitude: {{ log.latitude }}
+                                        {% elif not log.location_address %}
+                                            —
+                                        {% endif %}
+                                    </td>
                                 </tr>
+                                {% if log.punch_out_time %}
+                                <tr>
+                                    <td>
+                                        {% if log.user %}
+                                            {{ log.user.get_full_name|default:log.user.username }}
+                                        {% elif log.first_name %}
+                                            {{ log.first_name }}
+                                        {% else %}
+                                            {{ log.employee_id }}
+                                        {% endif %}
+                                    </td>
+                                    <td>{% if log.punch_out_date %}{{ log.punch_out_date|date:"M d" }}{% else %}{{ log.punch_date|date:"M d" }}{% endif %}</td>
+                                    <td>{{ log.punch_out_time }}</td>
+                                    <td>OUT</td>
+                                    <td>
+                                        {% if log.punch_out_location_address %}{{ log.punch_out_location_address }}<br>{% endif %}
+                                        {% if log.punch_out_longitude is not None or log.punch_out_latitude is not None %}
+                                            Longitude: {{ log.punch_out_longitude }}, Latitude: {{ log.punch_out_latitude }}
+                                        {% elif not log.punch_out_location_address %}
+                                            Location not captured
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endif %}
                                 {% endfor %}
                             </tbody>
                         </table>

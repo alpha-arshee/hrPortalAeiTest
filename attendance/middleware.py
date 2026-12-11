@@ -1,13 +1,53 @@
 # attendance/middleware.py
 import threading
 import logging
-from datetime import time as dtime
+from datetime import datetime, time as dtime, timedelta
 from django.conf import settings
+from django.db.models import Q
 from django.utils import timezone
 from django.core.management import call_command
-from attendance.models import BiometricSyncStatus
+from attendance.models import BiometricLog, BiometricSyncStatus
 
 logger = logging.getLogger(__name__)
+
+
+def close_expired_employee_punches(now=None):
+    """Close employee-requested punches after 12 hours, using an 8-hour shift."""
+    now = timezone.localtime(now or timezone.now())
+    cutoff = now - timedelta(hours=12)
+    candidates = BiometricLog.objects.filter(
+        device_id='EMPLOYEE_REQUEST',
+        status='IN',
+        punch_date__lte=cutoff.date(),
+    ).filter(Q(punch_out_time__isnull=True) | Q(punch_out_time=''))
+
+    for attendance_log in candidates.iterator():
+        try:
+            punch_time = dtime.fromisoformat(attendance_log.punch_time)
+            punch_in = timezone.make_aware(
+                datetime.combine(attendance_log.punch_date, punch_time),
+                timezone.get_current_timezone(),
+            )
+        except (TypeError, ValueError):
+            logger.warning(
+                'Skipping automatic punch-out for attendance log %s with invalid punch-in data',
+                attendance_log.pk,
+            )
+            continue
+
+        if punch_in > cutoff:
+            continue
+
+        punch_out = punch_in + timedelta(hours=8)
+        BiometricLog.objects.filter(
+            pk=attendance_log.pk,
+            status='IN',
+        ).filter(
+            Q(punch_out_time__isnull=True) | Q(punch_out_time='')
+        ).update(
+            punch_out_time=punch_out.time().isoformat(timespec='seconds'),
+            punch_out_date=punch_out.date(),
+        )
 
 
 class BiometricDailySyncMiddleware:
@@ -20,6 +60,10 @@ class BiometricDailySyncMiddleware:
         self.get_response = get_response
 
     def __call__(self, request):
+        try:
+            close_expired_employee_punches()
+        except Exception:
+            logger.exception('Automatic employee punch-out check failed')
         self._maybe_trigger_sync()
         return self.get_response(request)
 

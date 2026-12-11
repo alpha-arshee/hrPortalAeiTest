@@ -72,11 +72,6 @@ class HRAddAttendanceForm(forms.ModelForm):
 
 class EmployeeAttendanceRequestForm(forms.ModelForm):
     """Employee marks attendance when not in the office."""
-    punch_time = forms.TimeField(
-        required=False,
-        widget=forms.TimeInput(attrs={'type': 'time', 'class': 'form-control'}),
-        help_text='Optional: Leave blank to use current time'
-    )
     latitude = forms.FloatField(
         required=True,
         widget=forms.HiddenInput(),
@@ -96,14 +91,11 @@ class EmployeeAttendanceRequestForm(forms.ModelForm):
     class Meta:
         model = BiometricLog
         fields = [
-            'punch_time', 'latitude', 'longitude', 'location_accuracy',
+            'latitude', 'longitude', 'location_accuracy',
         ]
 
     def clean(self):
         cleaned = super().clean()
-        if not cleaned.get('punch_time'):
-            cleaned['punch_time'] = timezone.localtime().time().replace(microsecond=0)
-
         accuracy = cleaned.get('location_accuracy')
         if accuracy is not None and not 0 <= accuracy <= 300:
             self.add_error(

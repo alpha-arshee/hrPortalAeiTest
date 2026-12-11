@@ -209,6 +209,14 @@ class BiometricLog(models.Model):
     department = models.CharField(max_length=150, null=True, blank=True)
     punch_time = models.CharField(max_length=8)  # ✅ "HH:MM:SS"
     punch_date = models.DateField(null=True, blank=True)
+    
+    punch_out_time = models.CharField(max_length=8, null=True, blank=True)  # Optional punch-out time
+    punch_out_date = models.DateField(null=True, blank=True)  # Optional punch-out date
+    punch_out_latitude = models.FloatField(null=True, blank=True)
+    punch_out_longitude = models.FloatField(null=True, blank=True)
+    punch_out_location_accuracy = models.FloatField(null=True, blank=True)
+    punch_out_location_address = models.CharField(max_length=500, null=True, blank=True)
+    
     status = models.CharField(max_length=10, choices=[("IN", "IN"), ("OUT", "OUT")])
     device_id = models.CharField(max_length=50)
     device_serial_no = models.CharField(max_length=100, null=True, blank=True)

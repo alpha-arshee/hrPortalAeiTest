@@ -82,29 +82,6 @@
 
                             <!-- Punch Time -->
 
-                            {% comment %} <div class="col-md-6">
-
-                                <label for="{{ form.punch_time.id_for_label }}"
-                                       class="form-label fw-semibold">
-
-                                    Punch Time
-
-                                </label>
-
-                                {{ form.punch_time }}
-
-                                {% if form.punch_time.errors %}
-                                    <div class="text-danger small mt-1">
-                                        {{ form.punch_time.errors }}
-                                    </div>
-                                {% endif %}
-
-                                <small class="text-muted d-block mt-1">
-                                    Optional. Current time will be used if left blank.
-                                </small>
-
-                            </div> {% endcomment %}
-
                             <!-- Location Capture -->
 
                             <div class="col-12">
@@ -156,11 +133,27 @@
 
                             <button type="submit"
                                     class="btn btn-primary"
-                                    id="submitBtn"
+                                    name="punch_action"
+                                    value="in"
+                                    data-attendance-submit
+                                    data-available="{{ can_punch_in|yesno:'true,false' }}"
                                     disabled>
 
-                                <i class="fas fa-paper-plane me-2"></i>
-                                Mark Attendance
+                                <i class="fas fa-right-to-bracket me-2"></i>
+                                Punch In
+
+                            </button>
+
+                            <button type="submit"
+                                    class="btn btn-success"
+                                    name="punch_action"
+                                    value="out"
+                                    data-attendance-submit
+                                    data-available="{{ can_punch_out|yesno:'true,false' }}"
+                                    disabled>
+
+                                <i class="fas fa-right-from-bracket me-2"></i>
+                                Punch Out
 
                             </button>
 
@@ -175,6 +168,25 @@
                         </div>
 
                     </form>
+
+                    {% if attendance_log %}
+                        <div class="alert alert-info mt-3 mb-0">
+                            Punch In: {{ attendance_log.punch_time }}.
+                            {% if attendance_log.punch_out_time %}
+                                Punch Out: {{ attendance_log.punch_out_time }}.
+                            {% else %}
+                                Punch Out is available today.
+                            {% endif %}
+                        </div>
+                    {% elif punch_out_source_required %}
+                        <div class="alert alert-warning mt-3 mb-0">
+                            Punch Out is only available after a Punch In recorded from this page.
+                        </div>
+                    {% elif not can_punch_in %}
+                        <div class="alert alert-info mt-3 mb-0">
+                            Attendance has already been recorded for today.
+                        </div>
+                    {% endif %}
 
                 </div>
 
@@ -362,8 +374,14 @@ document.addEventListener('DOMContentLoaded', function () {
     const lngInput = document.getElementById('id_longitude');
     const accInput = document.getElementById('id_location_accuracy');
     const statusDiv = document.getElementById('locationStatus');
-    const submitBtn = document.getElementById('submitBtn');
+    const submitButtons = Array.from(document.querySelectorAll('[data-attendance-submit]'));
     let locationWatchId = null;
+
+    function setSubmitButtonsEnabled(enabled) {
+        submitButtons.forEach(button => {
+            button.disabled = !enabled || button.dataset.available !== 'true';
+        });
+    }
 
     // Hide the raw number inputs, we only show the status box
     [latInput, lngInput, accInput].forEach(el => {
@@ -384,7 +402,7 @@ document.addEventListener('DOMContentLoaded', function () {
         latInput.value = '';
         lngInput.value = '';
         accInput.value = '';
-        submitBtn.disabled = true;
+        setSubmitButtonsEnabled(false);
     }
 
     function setWaitingForBetterAccuracy(accuracy) {
@@ -393,14 +411,14 @@ document.addEventListener('DOMContentLoaded', function () {
             : 'Waiting for a location fix.';
         statusDiv.className = 'location-status location-pending';
         statusDiv.innerHTML = `<i class="fas fa-spinner fa-spin me-2"></i><span>${accuracyDescription} Waiting for 300m or better; move to a clearer area if needed.</span>`;
-        submitBtn.disabled = true;
+        setSubmitButtonsEnabled(false);
     }
 
     function setSuccess(accuracy) {
         statusDiv.className = 'location-status location-success';
         const acc = ` (accuracy: ~${Math.round(accuracy)}m)`;
         statusDiv.innerHTML = `<i class="fas fa-circle-check me-2"></i><span>Location captured successfully${acc}.</span>`;
-        submitBtn.disabled = false;
+        setSubmitButtonsEnabled(true);
     }
 
     function setError(message) {
@@ -408,7 +426,7 @@ document.addEventListener('DOMContentLoaded', function () {
         statusDiv.className = 'location-status location-error';
         statusDiv.innerHTML = `<i class="fas fa-triangle-exclamation me-2"></i><span>${message}</span>
             <button type="button" class="btn btn-sm btn-outline-danger btn-retry">Retry</button>`;
-        submitBtn.disabled = true;
+        setSubmitButtonsEnabled(false);
 
         const retryBtn = statusDiv.querySelector('.btn-retry');
         retryBtn.addEventListener('click', captureLocation);

@@ -266,6 +266,7 @@
             <th>Time</th>
             <th>Status</th>
             <th>Device / HR Note</th>
+            <th>Location</th>
             <th>Source Emp ID</th>
             <th>Actions</th>
           </tr>
@@ -307,6 +308,17 @@
                 {% if l.device_serial_no %}<span style="color:var(--text-muted);font-size:.75rem;"> ({{ l.device_serial_no }})</span>{% endif %}
               {% endif %}
             </td>
+            <td>
+              {% if l.location_address %}
+                {{ l.location_address }}
+                <br>
+              {% endif %}
+              {% if l.longitude is not None or l.latitude is not None %}
+                <small>Longitude: {{ l.longitude }}, Latitude: {{ l.latitude }}</small>
+              {% elif not l.location_address %}
+                —
+              {% endif %}
+            </td>
             <td>{{ l.employee_id }}</td>
             <td>
               {% if l.marked_by_hr %}
@@ -324,6 +336,27 @@
               {% endif %}
             </td>
           </tr>
+          {% if l.punch_out_time %}
+          <tr>
+            <td>{% if l.punch_out_date %}{{ l.punch_out_date|date:"M d, Y" }}{% else %}{{ l.punch_date|date:"M d, Y" }}{% endif %}</td>
+            <td>{{ l.punch_out_time }}</td>
+            <td><span class="badge badge-red"><i class="fas fa-sign-out-alt"></i> OUT</span></td>
+            <td>{{ l.device_id }}</td>
+            <td>
+              {% if l.punch_out_location_address %}
+                {{ l.punch_out_location_address }}
+                <br>
+              {% endif %}
+              {% if l.punch_out_longitude is not None or l.punch_out_latitude is not None %}
+                <small>Longitude: {{ l.punch_out_longitude }}, Latitude: {{ l.punch_out_latitude }}</small>
+              {% elif not l.punch_out_location_address %}
+                Location not captured
+              {% endif %}
+            </td>
+            <td>{{ l.employee_id }}</td>
+            <td>—</td>
+          </tr>
+          {% endif %}
           {% endfor %}
         </tbody>
       </table>
@@ -637,7 +670,7 @@
     <div class="table-responsive mb-3">
       <table class="table table-sm table-striped">
         <thead>
-          <tr><th>Date</th><th>Time</th><th>Status</th><th>Device / HR Note</th><th>Source Employee ID</th><th>Actions</th></tr>
+          <tr><th>Date</th><th>Time</th><th>Status</th><th>Location</th><th>Device / HR Note</th><th>Source Employee ID</th><th>Actions</th></tr>
         </thead>
         <tbody>
           {% for l in logs %}
@@ -645,6 +678,17 @@
               <td>{{ l.punch_date|date:"Y-m-d" }}</td>
               <td>{{ l.punch_time }}</td>
               <td>{{ l.status }}</td>
+              <td>
+                {% if l.location_address %}
+                  {{ l.location_address }}
+                  <br>
+                {% endif %}
+                {% if l.longitude is not None or l.latitude is not None %}
+                  <small>Longitude: {{ l.longitude }}, Latitude: {{ l.latitude }}</small>
+                {% elif not l.location_address %}
+                  —
+                {% endif %}
+              </td>
               <td>
                 {% if l.marked_by_hr and l.hr_reason %}
                   <strong>HR:</strong> {{ l.hr_reason }}
@@ -670,6 +714,27 @@
                 {% endif %}
               </td>
             </tr>
+            {% if l.punch_out_time %}
+            <tr>
+              <td>{% if l.punch_out_date %}{{ l.punch_out_date|date:"Y-m-d" }}{% else %}{{ l.punch_date|date:"Y-m-d" }}{% endif %}</td>
+              <td>{{ l.punch_out_time }}</td>
+              <td>OUT</td>
+              <td>
+                {% if l.punch_out_location_address %}
+                  {{ l.punch_out_location_address }}
+                  <br>
+                {% endif %}
+                {% if l.punch_out_longitude is not None or l.punch_out_latitude is not None %}
+                  <small>Longitude: {{ l.punch_out_longitude }}, Latitude: {{ l.punch_out_latitude }}</small>
+                {% elif not l.punch_out_location_address %}
+                  Location not captured
+                {% endif %}
+              </td>
+              <td>{{ l.device_id }}</td>
+              <td>{{ l.employee_id }}</td>
+              <td>&mdash;</td>
+            </tr>
+            {% endif %}
           {% endfor %}
         </tbody>
       </table>

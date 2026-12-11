@@ -143,6 +143,7 @@
                             <th>Status</th>
                             <th>Device</th>
                             <th>Employee</th>
+                            <th>Location</th>
                         </tr>
                     </thead>
 
@@ -222,7 +223,49 @@
 
                             </td>
 
+                            <td>
+                                {% if log.location_address %}
+                                    {{ log.location_address }}
+                                    <br>
+                                {% endif %}
+                                {% if log.longitude is not None or log.latitude is not None %}
+                                    <small>Longitude: {{ log.longitude }}, Latitude: {{ log.latitude }}</small>
+                                {% elif not log.location_address %}
+                                    <span class="text-muted">—</span>
+                                {% endif %}
+                            </td>
+
                         </tr>
+
+                        {% if log.punch_out_time %}
+                        <tr>
+                            <td>
+                                {% if log.punch_out_date %}{{ log.punch_out_date|date:"d M Y" }}{% else %}{{ log.punch_date|date:"d M Y" }}{% endif %}
+                            </td>
+                            <td>{{ log.punch_out_time }}</td>
+                            <td><span class="badge bg-danger">OUT</span></td>
+                            <td>{{ log.device_id }}</td>
+                            <td>
+                                {% if log.user %}
+                                    {{ log.user.get_full_name|default:log.user.username }}
+                                {% else %}
+                                    {{ log.department|default:'-' }}{% if log.first_name %}<br>{{ log.first_name }}{% endif %}
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if log.punch_out_location_address %}
+                                    {{ log.punch_out_location_address }}
+                                    <br>
+                                {% endif %}
+                                {% if log.punch_out_longitude is not None or log.punch_out_latitude is not None %}
+                                    <small>Longitude: {{ log.punch_out_longitude }}, Latitude: {{ log.punch_out_latitude }}</small>
+                                {% elif not log.punch_out_location_address %}
+                                    <span class="text-muted">Location not captured</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endif %}
+
                         {% endfor %}
 
                     </tbody>
@@ -415,6 +458,7 @@
         <th>Status</th>
         <th>Device</th>
         <th>Dept / Name</th>
+        <th>Location</th>
       </tr>
     </thead>
     <tbody>
@@ -442,7 +486,44 @@
             <br><small class="text-warning">(matched by employee id)</small>
           {% endif %}
         </td>
+        <td>
+          {% if log.location_address %}
+            {{ log.location_address }}
+            <br>
+          {% endif %}
+          {% if log.longitude is not None or log.latitude is not None %}
+            <small>Longitude: {{ log.longitude }}, Latitude: {{ log.latitude }}</small>
+          {% elif not log.location_address %}
+            —
+          {% endif %}
+        </td>
       </tr>
+      {% if log.punch_out_time %}
+      <tr>
+        <td>{% if log.punch_out_date %}{{ log.punch_out_date|date:"Y-m-d" }}{% else %}{{ log.punch_date|date:"Y-m-d" }}{% endif %}</td>
+        <td>{{ log.punch_out_time }}</td>
+        <td>OUT</td>
+        <td>{{ log.device_id }}</td>
+        <td>
+          {% if log.user %}
+            {{ log.user.get_full_name|default:log.user.username }}
+          {% else %}
+            {{ log.department|default:'-' }}{% if log.first_name %} / {{ log.first_name }}{% endif %}
+          {% endif %}
+        </td>
+        <td>
+          {% if log.punch_out_location_address %}
+            {{ log.punch_out_location_address }}
+            <br>
+          {% endif %}
+          {% if log.punch_out_longitude is not None or log.punch_out_latitude is not None %}
+            <small>Longitude: {{ log.punch_out_longitude }}, Latitude: {{ log.punch_out_latitude }}</small>
+          {% elif not log.punch_out_location_address %}
+            Location not captured
+          {% endif %}
+        </td>
+      </tr>
+      {% endif %}
       {% endfor %}
     </tbody>
   </table>

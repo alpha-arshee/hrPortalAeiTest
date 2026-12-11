@@ -76,9 +76,9 @@
 
                         <tr>
                             <th>Date</th>
+                            <th>Time</th>
                             <th>Reason</th>
                             <th>Location</th>
-                            <th>Punch Time</th>
                             <th>Status</th>
                         </tr>
 
@@ -96,35 +96,55 @@
                                 </strong>
                             </td>
 
+                            <td>{{ req.punch_time|slice:":5" }}</td>
+
                             <td class="reason-column">
                                 {{ req.hr_reason|default:"—" }}
                             </td>
                             <td class="reason-column">
                                 {% if req.location_address %}
                                     {{ req.location_address }}
-                                {% elif req.latitude and req.longitude %}
-                                    {{ req.latitude }}, {{ req.longitude }}
-                                {% else %}
+                                    <br>
+                                {% endif %}
+                                {% if req.longitude is not None or req.latitude is not None %}
+                                    <small>Longitude: {{ req.longitude }}, Latitude: {{ req.latitude }}</small>
+                                {% elif not req.location_address %}
                                     <span class="text-muted">Location not captured</span>
                                 {% endif %}
                             </td>
                             <td>
-
-                                {% if req.punch_time %}
-                                    {{ req.punch_time|slice:":5" }}
-                                {% else %}
-                                    -
-                                {% endif %}
-
-                            </td>
-
-                            <td>
-
-                                <span class="badge bg-success">Marked</span>
-
+                                <span class="badge bg-success">IN</span>
                             </td>
 
                         </tr>
+
+                        {% if req.punch_out_time %}
+                        <tr>
+                            <td>
+                                <strong>
+                                    {% if req.punch_out_date %}
+                                        {{ req.punch_out_date|date:"d M Y" }}
+                                    {% else %}
+                                        {{ req.punch_date|date:"d M Y" }}
+                                    {% endif %}
+                                </strong>
+                            </td>
+                            <td>{{ req.punch_out_time|slice:":5" }}</td>
+                            <td class="reason-column">{{ req.hr_reason|default:"—" }}</td>
+                            <td class="reason-column">
+                                {% if req.punch_out_location_address %}
+                                    {{ req.punch_out_location_address }}
+                                    <br>
+                                {% endif %}
+                                {% if req.punch_out_longitude is not None or req.punch_out_latitude is not None %}
+                                    <small>Longitude: {{ req.punch_out_longitude }}, Latitude: {{ req.punch_out_latitude }}</small>
+                                {% elif not req.punch_out_location_address %}
+                                    <span class="text-muted">Location not captured</span>
+                                {% endif %}
+                            </td>
+                            <td><span class="badge bg-danger">OUT</span></td>
+                        </tr>
+                        {% endif %}
 
                         {% endfor %}
 

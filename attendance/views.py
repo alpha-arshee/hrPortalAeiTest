@@ -411,6 +411,16 @@ def hr_biometric_logs_view(request):
             selected_month = ''
 
     page_obj = Paginator(logs, 50).get_page(request.GET.get('page'))
+    page_logs = list(page_obj.object_list)
+    for log in page_logs:
+        log.location_coordinates = _format_location_coordinates(
+            log.longitude,
+            log.latitude,
+        )
+        log.punch_out_location_coordinates = _format_location_coordinates(
+            log.punch_out_longitude,
+            log.punch_out_latitude,
+        )
 
     today = date.today()
     # number of unique employees who have an IN record today
@@ -432,7 +442,7 @@ def hr_biometric_logs_view(request):
     
     
     context = {
-        'logs': page_obj.object_list,
+        'logs': page_logs,
         'page_obj': page_obj,
         'selected_month': selected_month,
         # 'total_employees': total_employees,
@@ -441,6 +451,15 @@ def hr_biometric_logs_view(request):
         'total_employees': current_employees,
     }
     return render(request, 'attendance/hr_biometric_logs.html', context)
+
+
+def _format_location_coordinates(longitude, latitude):
+    coordinates = []
+    if longitude is not None:
+        coordinates.append(f'Longitude: {longitude}')
+    if latitude is not None:
+        coordinates.append(f'Latitude: {latitude}')
+    return ', '.join(coordinates)
 
 
 @login_required
@@ -1178,49 +1197,106 @@ def edit_overtime_view(request, ot_id):
 
 from attendance.utils.geocoding import reverse_geocode
 
+
+def _get_punch_log_for_punch_out(today_logs):
+    return next(
+        (log for log in today_logs if log.device_id == 'EMPLOYEE_REQUEST'),
+        None,
+    )
+
+
 @login_required
 def request_attendance(request):
-    """Record an employee's attendance directly in the biometric log."""
+    """Record same-day employee punch-in and punch-out events."""
     today = timezone.localdate()
+    employee_id = request.user.employee_id or request.user.username
 
     if request.method == 'POST':
         form = EmployeeAttendanceRequestForm(request.POST)
-        if form.is_valid():
+        punch_action = request.POST.get('punch_action')
+        if punch_action not in {'in', 'out'}:
+            messages.error(request, 'Choose Punch In or Punch Out to submit attendance.')
+        elif form.is_valid():
             try:
-                employee_id = request.user.employee_id or request.user.username
-                existing = BiometricLog.objects.filter(
+                today_logs = list(BiometricLog.objects.filter(
                     employee_id=employee_id,
                     punch_date=today,
                     status='IN',
-                ).first()
+                ))
+                now = timezone.localtime()
 
-                if existing:
-                    messages.warning(request, f"Attendance has already been marked for {today}.")
-                    return redirect('attendance:request_attendance')
+                if punch_action == 'in':
+                    if today_logs:
+                        messages.warning(request, f"Punch In has already been marked for {today}.")
+                        return redirect('attendance:request_attendance')
 
-                attendance_log = form.save(commit=False)
-                attendance_log.user = request.user
-                attendance_log.employee_id = employee_id
-                attendance_log.first_name = request.user.first_name
-                attendance_log.department = request.user.department or 'N/A'
-                attendance_log.punch_date = today
-                attendance_log.status = 'IN'
-                attendance_log.device_id = 'EMPLOYEE_REQUEST'
-                attendance_log.punch_time = form.cleaned_data['punch_time'].isoformat()
-                latitude = form.cleaned_data.get('latitude')
-                longitude = form.cleaned_data.get('longitude')
-                # reverse geocode to get a human-readable address if lat/lon are provided
-                if latitude and longitude:
-                    location_data = reverse_geocode(latitude, longitude)
-                    if location_data:
-                        attendance_log.location_address = location_data.get('full_address')
-                attendance_log.save()
+                    attendance_log = form.save(commit=False)
+                    attendance_log.user = request.user
+                    attendance_log.employee_id = employee_id
+                    attendance_log.first_name = request.user.first_name
+                    attendance_log.department = request.user.department or 'N/A'
+                    attendance_log.punch_date = today
+                    attendance_log.punch_time = now.time().replace(microsecond=0).isoformat(timespec='seconds')
+                    attendance_log.status = 'IN'
+                    attendance_log.device_id = 'EMPLOYEE_REQUEST'
+                    latitude = form.cleaned_data.get('latitude')
+                    longitude = form.cleaned_data.get('longitude')
+                    if latitude is not None and longitude is not None:
+                        location_data = reverse_geocode(latitude, longitude)
+                        if location_data:
+                            attendance_log.location_address = location_data.get('full_address')
+                    attendance_log.save()
 
-                messages.success(request, "Attendance marked successfully.")
+                    messages.success(request, "Punch In recorded successfully.")
+                else:
+                    attendance_log = _get_punch_log_for_punch_out(today_logs)
+                    if not attendance_log:
+                        if today_logs:
+                            messages.warning(
+                                request,
+                                "Punch Out is only available for a Punch In recorded from this page.",
+                            )
+                        else:
+                            messages.warning(request, "Punch In must be recorded today before Punch Out.")
+                        return redirect('attendance:request_attendance')
+                    if attendance_log.punch_out_time:
+                        messages.warning(request, f"Punch Out has already been marked for {today}.")
+                        return redirect('attendance:request_attendance')
+
+                    attendance_log.punch_out_time = now.time().replace(microsecond=0).isoformat(timespec='seconds')
+                    attendance_log.punch_out_date = today
+                    punch_out_latitude = form.cleaned_data['latitude']
+                    punch_out_longitude = form.cleaned_data['longitude']
+                    punch_out_accuracy = form.cleaned_data['location_accuracy']
+                    punch_out_location = reverse_geocode(
+                        punch_out_latitude,
+                        punch_out_longitude,
+                    )
+                    updated = BiometricLog.objects.filter(
+                        pk=attendance_log.pk,
+                    ).filter(
+                        Q(punch_out_time__isnull=True) | Q(punch_out_time=''),
+                    ).update(
+                        punch_out_time=attendance_log.punch_out_time,
+                        punch_out_date=today,
+                        punch_out_latitude=punch_out_latitude,
+                        punch_out_longitude=punch_out_longitude,
+                        punch_out_location_accuracy=punch_out_accuracy,
+                        punch_out_location_address=(
+                            punch_out_location.get('full_address')
+                            if punch_out_location else None
+                        ),
+                    )
+                    if not updated:
+                        messages.warning(request, f"Punch Out has already been marked for {today}.")
+                        return redirect('attendance:request_attendance')
+
+                    messages.success(request, "Punch Out recorded successfully.")
+
                 return redirect('attendance:my_attendance_requests')
-            except Exception as e:
+            except Exception:
                 logger.exception('Error creating attendance request')
-                messages.error(request, f"Error: {str(e)}")
+                messages.error(request, "Unable to update attendance. Please try again.")
         else:
             # Surface location-specific error clearly if that's what failed
             if 'latitude' in form.errors or 'longitude' in form.errors:
@@ -1228,9 +1304,20 @@ def request_attendance(request):
     else:
         form = EmployeeAttendanceRequestForm()
 
+    today_logs = list(BiometricLog.objects.filter(
+        employee_id=employee_id,
+        punch_date=today,
+        status='IN',
+    ))
+    attendance_log = _get_punch_log_for_punch_out(today_logs)
+    has_today_punch_in = bool(today_logs)
     context = {
         'form': form,
         'today': today,
+        'attendance_log': attendance_log,
+        'can_punch_in': not has_today_punch_in,
+        'can_punch_out': bool(attendance_log and not attendance_log.punch_out_time),
+        'punch_out_source_required': bool(today_logs and not attendance_log),
     }
     return render(request, 'attendance/request_attendance.html', context)
 
