@@ -150,6 +150,7 @@
                                     value="out"
                                     data-attendance-submit
                                     data-available="{{ can_punch_out|yesno:'true,false' }}"
+                                    data-available-at="{{ punch_out_available_at|date:'c' }}"
                                     disabled>
 
                                 <i class="fas fa-right-from-bracket me-2"></i>
@@ -174,8 +175,10 @@
                             Punch In: {{ attendance_log.punch_time }}.
                             {% if attendance_log.punch_out_time %}
                                 Punch Out: {{ attendance_log.punch_out_time }}.
+                            {% elif can_punch_out %}
+                                Punch Out is available.
                             {% else %}
-                                Punch Out is available today.
+                                Punch Out will be available 5 minutes after Punch In.
                             {% endif %}
                         </div>
                     {% elif punch_out_source_required %}
@@ -375,12 +378,36 @@ document.addEventListener('DOMContentLoaded', function () {
     const accInput = document.getElementById('id_location_accuracy');
     const statusDiv = document.getElementById('locationStatus');
     const submitButtons = Array.from(document.querySelectorAll('[data-attendance-submit]'));
+    const punchOutButton = submitButtons.find(button => button.value === 'out');
     let locationWatchId = null;
+    let locationReady = false;
 
     function setSubmitButtonsEnabled(enabled) {
         submitButtons.forEach(button => {
             button.disabled = !enabled || button.dataset.available !== 'true';
         });
+    }
+
+    function schedulePunchOutAvailability() {
+        if (!punchOutButton || punchOutButton.dataset.available === 'true') {
+            return;
+        }
+
+        const availableAt = Date.parse(punchOutButton.dataset.availableAt || '');
+        if (!Number.isFinite(availableAt)) {
+            return;
+        }
+
+        const enablePunchOut = () => {
+            punchOutButton.dataset.available = 'true';
+            setSubmitButtonsEnabled(locationReady);
+        };
+        const waitMilliseconds = availableAt - Date.now();
+        if (waitMilliseconds <= 0) {
+            enablePunchOut();
+        } else {
+            window.setTimeout(enablePunchOut, waitMilliseconds);
+        }
     }
 
     // Hide the raw number inputs, we only show the status box
@@ -397,6 +424,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function setPending() {
         stopLocationWatch();
+        locationReady = false;
         statusDiv.className = 'location-status location-pending';
         statusDiv.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i><span>Waiting for a location accurate to within 300 meters...</span>';
         latInput.value = '';
@@ -406,6 +434,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function setWaitingForBetterAccuracy(accuracy) {
+        locationReady = false;
         const accuracyDescription = Number.isFinite(accuracy)
             ? `Current accuracy: ~${Math.round(accuracy)}m.`
             : 'Waiting for a location fix.';
@@ -415,6 +444,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function setSuccess(accuracy) {
+        locationReady = true;
         statusDiv.className = 'location-status location-success';
         const acc = ` (accuracy: ~${Math.round(accuracy)}m)`;
         statusDiv.innerHTML = `<i class="fas fa-circle-check me-2"></i><span>Location captured successfully${acc}.</span>`;
@@ -423,6 +453,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function setError(message) {
         stopLocationWatch();
+        locationReady = false;
         statusDiv.className = 'location-status location-error';
         statusDiv.innerHTML = `<i class="fas fa-triangle-exclamation me-2"></i><span>${message}</span>
             <button type="button" class="btn btn-sm btn-outline-danger btn-retry">Retry</button>`;
@@ -465,6 +496,7 @@ document.addEventListener('DOMContentLoaded', function () {
         );
     }
 
+    schedulePunchOutAvailability();
     captureLocation();
 
     // Safety net: block submit if lat/lng somehow empty (e.g. JS re-run edge cases)

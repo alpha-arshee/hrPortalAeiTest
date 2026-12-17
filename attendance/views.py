@@ -13,7 +13,7 @@ from .models import BiometricLog
 from .models import Overtime
 
 from accounts.models import User
-from datetime import date
+from datetime import date, datetime, time as dtime, timedelta
 from django.utils import timezone
 from .models import Leave
 
@@ -1205,6 +1205,24 @@ def _get_punch_log_for_punch_out(today_logs):
     )
 
 
+def _punch_out_available_at(attendance_log):
+    try:
+        punch_time = dtime.fromisoformat(attendance_log.punch_time)
+        punch_in = datetime.combine(attendance_log.punch_date, punch_time)
+        if timezone.is_naive(punch_in):
+            punch_in = timezone.make_aware(
+                punch_in,
+                timezone.get_current_timezone(),
+            )
+        return punch_in + timedelta(minutes=5)
+    except (TypeError, ValueError):
+        logger.warning(
+            'Unable to determine Punch Out availability for attendance log %s',
+            attendance_log.pk,
+        )
+        return None
+
+
 @login_required
 def request_attendance(request):
     """Record same-day employee punch-in and punch-out events."""
@@ -1262,6 +1280,13 @@ def request_attendance(request):
                     if attendance_log.punch_out_time:
                         messages.warning(request, f"Punch Out has already been marked for {today}.")
                         return redirect('attendance:request_attendance')
+                    punch_out_available_at = _punch_out_available_at(attendance_log)
+                    if punch_out_available_at is None:
+                        messages.error(request, "Punch Out is unavailable because the Punch In time is invalid.")
+                        return redirect('attendance:request_attendance')
+                    if now < punch_out_available_at:
+                        messages.warning(request, "Punch Out is available 5 minutes after Punch In.")
+                        return redirect('attendance:request_attendance')
 
                     attendance_log.punch_out_time = now.time().replace(microsecond=0).isoformat(timespec='seconds')
                     attendance_log.punch_out_date = today
@@ -1311,12 +1336,22 @@ def request_attendance(request):
     ))
     attendance_log = _get_punch_log_for_punch_out(today_logs)
     has_today_punch_in = bool(today_logs)
+    punch_out_available_at = (
+        _punch_out_available_at(attendance_log)
+        if attendance_log and not attendance_log.punch_out_time
+        else None
+    )
+    can_punch_out = bool(
+        punch_out_available_at
+        and timezone.localtime() >= punch_out_available_at
+    )
     context = {
         'form': form,
         'today': today,
         'attendance_log': attendance_log,
         'can_punch_in': not has_today_punch_in,
-        'can_punch_out': bool(attendance_log and not attendance_log.punch_out_time),
+        'can_punch_out': can_punch_out,
+        'punch_out_available_at': punch_out_available_at,
         'punch_out_source_required': bool(today_logs and not attendance_log),
     }
     return render(request, 'attendance/request_attendance.html', context)

@@ -79,7 +79,7 @@ class RequestAttendanceTests(SimpleTestCase):
             user=user,
             employee_id='123',
             punch_date=date(2026, 12, 8),
-            punch_time='09:00:00',
+            punch_time='17:25:00',
             status='IN',
             device_id='EMPLOYEE_REQUEST',
         )
@@ -127,6 +127,43 @@ class RequestAttendanceTests(SimpleTestCase):
             punch_out_longitude=77.5946,
             punch_out_location_accuracy=10.0,
             punch_out_location_address='Office',
+        )
+
+    def test_punch_out_is_rejected_before_five_minutes(self):
+        user = User(username='employee', employee_id='123')
+        punch_in = BiometricLog(
+            pk=6,
+            employee_id='123',
+            punch_date=date(2026, 12, 8),
+            punch_time='17:25:01',
+            status='IN',
+            device_id='EMPLOYEE_REQUEST',
+        )
+        request = RequestFactory().post(
+            reverse('attendance:request_attendance'),
+            {
+                'punch_action': 'out',
+                'latitude': '12.9716',
+                'longitude': '77.5946',
+                'location_accuracy': '10',
+            },
+        )
+        request.user = user
+        fixed_now = timezone.make_aware(datetime(2026, 12, 8, 17, 30))
+
+        with (
+            patch.object(BiometricLog.objects, 'filter', return_value=[punch_in]),
+            patch('attendance.views.messages.warning') as warning_message,
+            patch('attendance.views.timezone.localdate', return_value=date(2026, 12, 8)),
+            patch('attendance.views.timezone.localtime', return_value=fixed_now),
+        ):
+            response = request_attendance(request)
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, reverse('attendance:request_attendance'))
+        warning_message.assert_called_once_with(
+            request,
+            "Punch Out is available 5 minutes after Punch In.",
         )
 
     def test_punch_out_rejects_check_in_from_another_source(self):
