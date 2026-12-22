@@ -12,6 +12,7 @@ urlpatterns = [
     # Leave request URL
     path('leave/request/', request_leave, name='leave_request'),
     path('hr/biometric_logs/', views.hr_biometric_logs_view, name='hr_biometric_logs'),
+    path('hr/biometric_logs/fetch/', views.fetch_biometric_data_view, name='fetch_biometric_data'),
     path('hr/add_attendance/', views.hr_add_attendance, name='hr_add_attendance'),
     path('hr/mark_holiday/', views.hr_mark_holiday, name='hr_mark_holiday'),
     path('hr/employee_attendance_log/', views.employee_attendance_log_view, name='employee_attendance_log'),

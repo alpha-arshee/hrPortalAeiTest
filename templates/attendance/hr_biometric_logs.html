@@ -29,6 +29,13 @@
                 Employees Attendance Log
 
             </a>
+            <form method="post" action="{% url 'attendance:fetch_biometric_data' %}" class="d-inline">
+                {% csrf_token %}
+                <button class="btn btn-success" type="submit">
+                    <i class="fas fa-sync me-2"></i>
+                    Fetch Biometric Data
+                </button>
+            </form>
         </div>
 
     </div>

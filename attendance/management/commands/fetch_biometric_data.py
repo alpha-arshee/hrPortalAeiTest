@@ -1,4 +1,4 @@
-from django.core.management.base import BaseCommand
+from django.core.management.base import BaseCommand, CommandError
 from attendance.models import BiometricLog
 import requests
 from datetime import datetime
@@ -24,8 +24,7 @@ class Command(BaseCommand):
         password = os.getenv('EASYTIME_PASSWORD') or (config('EASYTIME_PASSWORD', default=None) if config else None)
 
         if not (username and password):
-            self.stdout.write(self.style.ERROR('EASYTIME_USERNAME and EASYTIME_PASSWORD must be set for Basic Auth'))
-            return
+            raise CommandError('EASYTIME_USERNAME and EASYTIME_PASSWORD must be set for Basic Auth')
 
         # Support paginated responses using `next` link
         next_url = API_URL
@@ -42,8 +41,7 @@ class Command(BaseCommand):
                 # normalize next link
                 next_url = payload.get('next') or payload.get('next_page') or None
             except Exception as e:
-                self.stdout.write(self.style.ERROR(f"❌ Error fetching API page {next_url}: {e}"))
-                return
+                raise CommandError(f"Failed to fetch biometric API data: {e}") from e
 
             for entry in page_data:
                 try:

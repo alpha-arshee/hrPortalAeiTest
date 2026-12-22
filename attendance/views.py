@@ -1,8 +1,10 @@
 from django.shortcuts import render, redirect
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.core.management import call_command, CommandError
 from django.core.paginator import Paginator
 from django.db import transaction
+from io import StringIO
 import logging
 
 from accounts.decorators import hr_admin_required
@@ -20,7 +22,7 @@ from .models import Leave
 from attendance.models import LeaveQuota
 from collections import defaultdict
 from django.shortcuts import get_object_or_404
-from django.views.decorators.http import require_http_methods
+from django.views.decorators.http import require_http_methods, require_POST
 
 logger = logging.getLogger(__name__)
 
@@ -451,6 +453,25 @@ def hr_biometric_logs_view(request):
         'total_employees': current_employees,
     }
     return render(request, 'attendance/hr_biometric_logs.html', context)
+
+
+@login_required
+@hr_admin_required
+@require_POST
+def fetch_biometric_data_view(request):
+    output = StringIO()
+    try:
+        call_command('fetch_biometric_data', stdout=output)
+    except CommandError:
+        logger.exception('Manual biometric data fetch failed')
+        messages.error(request, 'Biometric data fetch failed. Check the server logs for details.')
+    else:
+        messages.success(
+            request,
+            output.getvalue().strip() or 'Biometric data fetch completed.',
+        )
+
+    return redirect('attendance:hr_biometric_logs')
 
 
 def _format_location_coordinates(longitude, latitude):
