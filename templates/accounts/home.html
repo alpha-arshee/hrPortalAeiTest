@@ -199,8 +199,13 @@
 </div>
 
 <style>
+.landing-page{
+    background:#f5f5f9;
+    color:#566a7f;
+}
+
 .hero-section{
-    padding:80px 0;
+    padding:64px 0;
 }
 
 .hero-title{
@@ -212,7 +217,7 @@
 
 .hero-subtitle{
     font-size:1.1rem;
-    color:#64748b;
+    color:#8592a3;
     margin-bottom:30px;
 }
 
@@ -224,10 +229,11 @@
 
 .hero-card{
     background:#fff;
-    border-radius:20px;
+    border:1px solid #e4e6e8;
+    border-radius:12px;
     padding:40px;
     text-align:center;
-    box-shadow:0 15px 40px rgba(0,0,0,.08);
+    box-shadow:0 2px 8px rgba(67,89,113,.1);
 }
 
 .hero-icon{
@@ -235,12 +241,12 @@
     height:90px;
     margin:auto;
     border-radius:50%;
-    background:#eff6ff;
+    background:#f0efff;
     display:flex;
     align-items:center;
     justify-content:center;
     font-size:2.5rem;
-    color:#2563eb;
+    color:#696cff;
     margin-bottom:20px;
 }
 
@@ -252,8 +258,9 @@
     background:#fff;
     padding:25px;
     text-align:center;
-    border-radius:16px;
-    box-shadow:0 5px 20px rgba(0,0,0,.05);
+    border:1px solid #e4e6e8;
+    border-radius:12px;
+    box-shadow:0 2px 8px rgba(67,89,113,.08);
     transition:.3s;
     height:100%;
 }
@@ -264,7 +271,7 @@
 
 .stat-card i{
     font-size:2rem;
-    color:#2563eb;
+    color:#696cff;
     margin-bottom:15px;
 }
 
@@ -280,9 +287,10 @@
 .feature-card{
     background:#fff;
     padding:30px;
-    border-radius:18px;
+    border:1px solid #e4e6e8;
+    border-radius:12px;
     height:100%;
-    box-shadow:0 5px 20px rgba(0,0,0,.05);
+    box-shadow:0 2px 8px rgba(67,89,113,.08);
     transition:.3s;
 }
 
@@ -292,12 +300,33 @@
 
 .feature-card i{
     font-size:2rem;
-    color:#2563eb;
+    color:#696cff;
     margin-bottom:15px;
 }
 
 .min-vh-75{
     min-height:75vh;
+}
+
+.landing-page .btn-primary{
+    border-color:#5558e8;
+    background:#5558e8;
+}
+
+.landing-page .btn-primary:hover{
+    border-color:#484bc9;
+    background:#484bc9;
+}
+
+.landing-page .btn-outline-primary{
+    border-color:#696cff;
+    color:#696cff;
+}
+
+.landing-page .btn-outline-primary:hover{
+    border-color:#5558e8;
+    background:#5558e8;
+    color:#fff;
 }
 
 @media (max-width:768px){

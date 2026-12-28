@@ -5,28 +5,28 @@
 {% block content %}
 <style>
   /* ── Page variables (inherit base's --primary-blue: #2563eb) ── */
-  :root {
-    --surface: #f8fafc;
+  .em-page {
+    --surface: #f5f5f9;
     --card-bg: #ffffff;
-    --border: #e2e8f0;
-    --text-primary: #0f172a;
-    --text-secondary: #64748b;
-    --text-muted: #94a3b8;
-    --blue: #2563eb;
-    --blue-light: #eff6ff;
-    --blue-mid: #dbeafe;
+    --border: #e4e6e8;
+    --text-primary: #566a7f;
+    --text-secondary: #566a7f;
+    --text-muted: #8592a3;
+    --blue: #696cff;
+    --blue-light: #f0efff;
+    --blue-mid: #e4e4ff;
     --green: #16a34a;
     --green-light: #f0fdf4;
     --amber: #d97706;
     --amber-light: #fffbeb;
     --red: #dc2626;
     --red-light: #fef2f2;
-    --radius: 10px;
-    --shadow-sm: 0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
-    --shadow: 0 4px 12px rgba(0,0,0,.08);
+    --radius: 12px;
+    --shadow-sm: 0 2px 6px rgba(67, 89, 113, 0.1);
+    --shadow: 0 4px 12px rgba(67, 89, 113, 0.12);
   }
 
-  .em-page { background: var(--surface); min-height: 100vh; padding: 28px 24px 48px; }
+  .em-page { background: var(--surface); min-height: calc(100vh - 120px); padding: 28px clamp(16px, 2.5vw, 36px) 48px; color: var(--text-primary); }
 
   /* ── Page header ── */
   .em-header {
@@ -114,7 +114,7 @@
   .filter-input:focus, .filter-select:focus {
     border-color: var(--blue);
     box-shadow: 0 0 0 3px var(--blue-mid);
-    background: #fff;
+    /* background: #fff; */
   }
   .filter-actions { display: flex; gap: 8px; }
   .btn-search {
@@ -125,7 +125,7 @@
     font-size: 0.875rem; font-weight: 600; cursor: pointer;
     transition: background .15s;
   }
-  .btn-search:hover { background: #1d4ed8; }
+  .btn-search:hover { background: #5558e8; }
   .btn-clear {
     display: inline-flex; align-items: center; gap: 6px;
     padding: 9px 14px;
@@ -134,7 +134,7 @@
     font-size: 0.875rem; font-weight: 500;
     text-decoration: none; transition: border-color .15s, color .15s;
   }
-  .btn-clear:hover { border-color: var(--text-secondary); color: var(--text-primary); }
+  .btn-clear:hover { border-color: var(--blue); color: var(--blue); }
 
   /* ── Main table card ── */
   .table-card {
@@ -216,11 +216,11 @@
     padding: 3px 9px; border-radius: 20px;
     font-size: 0.75rem; font-weight: 600; white-space: nowrap;
   }
-  .badge-blue   { background: var(--blue-light);  color: var(--blue); }
-  .badge-gray   { background: #f1f5f9;             color: var(--text-secondary); }
-  .badge-green  { background: var(--green-light);  color: var(--green); }
-  .badge-amber  { background: var(--amber-light);  color: var(--amber); }
-  .badge-red    { background: var(--red-light);    color: var(--red); }
+  .badge-blue   { color: var(--blue); }
+  .badge-gray   { color: var(--text-secondary); }
+  .badge-green  { color: var(--green); }
+  .badge-amber  { color: var(--amber); }
+  .badge-red    { color: var(--red); }
 
   /* ── Action buttons ── */
   .action-group { display: flex; gap: 6px; align-items: center; }
@@ -270,12 +270,26 @@
   }
   .page-btn:hover { border-color: var(--blue); color: var(--blue); }
   .page-btn.active {
-    background: var(--blue); border-color: var(--blue);
+    background: #5558e8; border-color: #5558e8;
     color: #fff; font-weight: 700;
   }
 
   /* ── Scrollable table on mobile ── */
   .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+  .em-page .btn-search { background: #5558e8; }
+  .em-page .btn-search:hover { background: #484bc9; }
+  .em-page .filter-input,
+  .em-page .filter-select { border-radius: 8px; }
+  .em-page .filter-input:focus,
+  .em-page .filter-select:focus {
+    border-color: #696cff;
+    box-shadow: 0 0 0 3px rgba(105, 108, 255, 0.14);
+  }
+
+  @media (max-width: 600px) {
+    .em-page { padding: 20px 14px 32px; }
+  }
 </style>
 
 <div class="em-page">

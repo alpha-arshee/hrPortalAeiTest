@@ -1,32 +1,58 @@
-{% comment %} {% extends 'base.html' %}
+{% extends 'base.html' %}
 
 {% block title %}Edit Overtime{% endblock %}
 
 {% block content %}
-  <h3>Edit Overtime for {{ employee.get_full_name|default:employee.username }}</h3>
-  <form method="post" class="row g-2 align-items-end">
-    {% csrf_token %}
-    <input type="hidden" name="year" value="{{ year }}">
-    <input type="hidden" name="month" value="{{ month }}">
-    <div class="col-auto">
-      <label class="form-label small">Date</label>
-      <input type="date" name="overtime_date" class="form-control form-control-sm" value="{{ ot.date|date:'Y-m-d' }}" required>
+<div class="container-fluid attendance-page px-3 px-lg-4 py-4">
+  <div class="attendance-heading mb-4">
+    <h2 class="mb-1">Edit Overtime</h2>
+    <p class="mb-0">Update the overtime record for {{ employee.get_full_name|default:employee.username }}.</p>
+  </div>
+
+  <section class="card overtime-edit-card">
+    <div class="card-header">
+      <h5 class="mb-0">Overtime details</h5>
     </div>
-    <div class="col-auto">
-      <label class="form-label small">Hours</label>
-      <input type="number" step="0.25" min="0" name="overtime_hours" class="form-control form-control-sm" value="{{ ot.hours }}" required>
+    <div class="card-body">
+      <form method="post" class="row g-3 align-items-end">
+        {% csrf_token %}
+        <input type="hidden" name="year" value="{{ year }}">
+        <input type="hidden" name="month" value="{{ month }}">
+        <div class="col-12 col-sm-6 col-lg-3">
+          <label for="overtime-date" class="form-label">Date</label>
+          <input id="overtime-date" type="date" name="overtime_date" class="form-control" value="{{ ot.date|date:'Y-m-d' }}" required>
+        </div>
+        <div class="col-12 col-sm-6 col-lg-2">
+          <label for="overtime-hours" class="form-label">Hours</label>
+          <input id="overtime-hours" type="number" step="0.25" min="0" name="overtime_hours" class="form-control" value="{{ ot.hours }}" required>
+        </div>
+        <div class="col-12 col-sm-6 col-lg-2">
+          <label for="overtime-compensation" class="form-label">Compensation</label>
+          <input id="overtime-compensation" type="number" step="0.01" min="0" name="compensation" class="form-control" value="{{ ot.compensation }}">
+        </div>
+        <div class="col-12 col-sm-6 col-lg">
+          <label for="overtime-reason" class="form-label">Reason</label>
+          <input id="overtime-reason" type="text" name="overtime_reason" class="form-control" value="{{ ot.reason }}">
+        </div>
+        <div class="col-12 col-lg-auto d-flex flex-wrap gap-2">
+          <button type="submit" class="btn btn-primary">Save</button>
+          <a href="{% url 'attendance:employee_attendance_detail' employee.id %}?year={{ year }}&month={{ month }}" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+      </form>
     </div>
-    <div class="col-auto">
-      <label class="form-label small">Compensation</label>
-      <input type="number" step="0.01" min="0" name="compensation" class="form-control form-control-sm" value="{{ ot.compensation }}">
-    </div>
-    <div class="col">
-      <label class="form-label small">Reason</label>
-      <input type="text" name="overtime_reason" class="form-control form-control-sm" value="{{ ot.reason }}">
-    </div>
-    <div class="col-auto">
-      <button type="submit" class="btn btn-primary btn-sm">Save</button>
-      <a href="{% url 'attendance:employee_attendance_detail' employee.id %}?year={{ year }}&month={{ month }}" class="btn btn-secondary btn-sm">Cancel</a>
-    </div>
-  </form>
-{% endblock %} {% endcomment %}
+  </section>
+</div>
+
+<style>
+.attendance-page { min-height: calc(100vh - 120px); background: #f5f5f9; color: #566a7f; }
+.attendance-heading h2 { color: #566a7f; font-size: 1.4rem; font-weight: 600; }
+.attendance-heading p { color: #8592a3; }
+.overtime-edit-card { border: 1px solid #e4e6e8; border-radius: 12px; box-shadow: 0 2px 6px rgba(67,89,113,.07); }
+.overtime-edit-card .card-header { background: #fff; border-color: #e4e6e8; color: #566a7f; }
+.attendance-page .form-control { min-height: 44px; border-color: #e4e6e8; border-radius: 8px; color: #566a7f; }
+.attendance-page .form-control:focus { border-color: #696cff; box-shadow: 0 0 0 .2rem rgba(105,108,255,.2); }
+.attendance-page .btn-primary { background: #696cff; border-color: #696cff; }
+.attendance-page .btn-primary:hover { background: #595ce6; border-color: #595ce6; }
+.attendance-page :focus-visible { outline: 3px solid rgba(105,108,255,.45); outline-offset: 2px; }
+</style>
+{% endblock %}

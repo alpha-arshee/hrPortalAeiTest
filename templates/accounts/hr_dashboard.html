@@ -4,16 +4,16 @@
 
 {% block content %}
 <style>
-  :root {
-    --surface: #f8fafc;
+  .dash {
+    --surface: #f5f5f9;
     --card-bg: #ffffff;
-    --border: #e2e8f0;
-    --text-primary: #0f172a;
-    --text-secondary: #64748b;
-    --text-muted: #94a3b8;
-    --blue: #2563eb;
-    --blue-light: #eff6ff;
-    --blue-mid: #dbeafe;
+    --border: #e4e6e8;
+    --text-primary: #566a7f;
+    --text-secondary: #566a7f;
+    --text-muted: #8592a3;
+    --blue: #696cff;
+    --blue-light: #f0efff;
+    --blue-mid: #e4e4ff;
     --green: #16a34a;
     --green-light: #f0fdf4;
     --amber: #d97706;
@@ -24,11 +24,11 @@
     --purple-light: #f5f3ff;
     --teal: #0891b2;
     --teal-light: #ecfeff;
-    --radius: 10px;
-    --shadow-sm: 0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
+    --radius: 12px;
+    --shadow-sm: 0 2px 6px rgba(67, 89, 113, 0.1);
   }
 
-  .dash { background: var(--surface); min-height: 100vh; padding: 28px 24px 48px; }
+  .dash { background: var(--surface); min-height: calc(100vh - 120px); padding: 28px clamp(16px, 2.5vw, 36px) 48px; color: var(--text-primary); }
 
   /* ── Header ── */
   .dash-header {
@@ -191,7 +191,7 @@
   }
   .dash-table tbody tr { border-bottom: 1px solid var(--border); transition: background .1s; }
   .dash-table tbody tr:last-child { border-bottom: none; }
-  .dash-table tbody tr:hover { background: var(--blue-light); }
+  /* .dash-table tbody tr:hover { background: var(--blue-light); } */
   .dash-table td { padding: 10px 12px; font-size: 0.82rem; color: var(--text-primary); vertical-align: middle; }
   .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 
@@ -228,6 +228,27 @@
   .empty-mini { text-align: center; padding: 32px 16px; color: var(--text-muted); }
   .empty-mini i { font-size: 1.8rem; margin-bottom: 10px; display: block; }
   .empty-mini p { font-size: 0.82rem; margin: 0; }
+
+  .dash-card,
+  .stat-card,
+  .bday-panel {
+    border-radius: 12px;
+    box-shadow: 0 2px 6px rgba(67, 89, 113, 0.1);
+  }
+
+  /* .dash-table tbody tr:hover { background: #f5f5f9; } */
+
+  .action-link { border-radius: 9px; }
+
+  .action-link:hover {
+    border-color: #696cff;
+    background: #f0efff;
+    color: #5558e8;
+  }
+
+  @media (max-width: 600px) {
+    .dash { padding: 20px 14px 32px; }
+  }
 </style>
 
 <div class="dash">

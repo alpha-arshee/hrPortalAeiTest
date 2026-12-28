@@ -245,7 +245,6 @@ class ProfileUpdateForm(forms.ModelForm):
             'class': 'form-control',
             'placeholder': 'Enter skills separated by commas'
         }),
-        help_text='Enter skills separated by commas'
     )
     emergency_contact = forms.CharField(
         max_length=15,
@@ -259,7 +258,6 @@ class ProfileUpdateForm(forms.ModelForm):
     permanent_address = forms.CharField(
         required=False,
         widget=forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
-        help_text='Permanent address'
     )
     ctc = forms.DecimalField(
         required=False,

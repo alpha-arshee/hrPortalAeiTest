@@ -212,6 +212,75 @@
         font-size: 0.9rem;
     }
 
+    .employee-detail-page {
+        max-width: 1540px;
+        margin: 0 auto;
+        padding: 28px clamp(16px, 2.5vw, 36px) 48px !important;
+        color: #566a7f;
+    }
+
+    .employee-detail-page .profile-header,
+    .employee-detail-page .card {
+        border-color: #e4e6e8;
+        border-radius: 12px;
+        box-shadow: 0 2px 6px rgba(67, 89, 113, 0.08);
+    }
+
+    .employee-detail-page .profile-header-info h2,
+    .employee-detail-page .card-header {
+        color: #566a7f;
+    }
+
+    .employee-detail-page .card-header {
+        border-bottom-color: #e4e6e8;
+        background: #fff;
+    }
+
+    .employee-detail-page .card-header i,
+    .employee-detail-page .section-title {
+        color: #696cff;
+    }
+
+    .employee-detail-page .info-table tbody tr,
+    .employee-detail-page .data-table td {
+        border-color: #e4e6e8;
+    }
+
+    .employee-detail-page .info-table th {
+        color: #8592a3;
+    }
+
+    .employee-detail-page .info-table td,
+    .employee-detail-page .data-table td {
+        color: #566a7f;
+        overflow-wrap: anywhere;
+    }
+
+    .employee-detail-page .btn-primary {
+        background: #5558e8;
+    }
+
+    .employee-detail-page .btn-primary:hover {
+        background: #484bc9;
+    }
+
+    .employee-detail-page .skill-tag {
+        border-color: rgba(105, 108, 255, 0.2);
+        border-radius: 20px;
+        background: rgba(105, 108, 255, 0.1);
+        color: #5558e8;
+    }
+
+    .employee-detail-page .data-table thead {
+        background: #f5f5f9;
+    }
+
+    @media (max-width: 575.98px) {
+        .employee-detail-page {
+            padding: 20px 14px 32px !important;
+        }
+    }
+
     @media (max-width: 768px) {
         .profile-header {
             flex-direction: column;
@@ -237,7 +306,7 @@
 {% endblock %}
 
 {% block content %}
-<div style="padding: 20px 16px;">
+<div class="employee-detail-page" style="padding: 20px 16px;">
 
     <!-- Profile Header -->
     <div class="profile-header">
