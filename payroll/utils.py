@@ -289,16 +289,14 @@ def use_payroll_dashboard(user, for_hr: bool = False, params: Optional[Dict[str,
                     except Exception:
                         return _D('0')
 
-            # Total employees (use EmployeeProfile if available)
+            # Use the shared account-role count so payroll matches HR totals.
             try:
-                from accounts.models import EmployeeProfile
-                total_employees = EmployeeProfile.objects.count()
+                from accounts.utils import get_user_count
+                user_counts = get_user_count()
+                total_employees = user_counts['active_users']
+                current_employees = user_counts['active_users']
             except Exception:
-                try:
-                    from accounts.models import User
-                    total_employees = User.objects.count()
-                except Exception:
-                    total_employees = None
+                total_employees = None
 
             # Use the already-filtered gen_qs (filtered by month/year/status above)
             try:

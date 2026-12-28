@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit {{ area.areaName }} | Authorized Areas{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="mb-4">
+        <h1 class="h2 mb-1">Edit authorized area</h1>
+        <p class="text-muted mb-0">Update the name or attendance boundary for {{ area.areaName }}.</p>
+    </div>
+
+    <div class="card shadow-sm" style="max-width: 720px;">
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+                {{ form.as_p }}
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">Save changes</button>
+                    <a href="{% url 'attendance:authorized_areas_list' %}" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

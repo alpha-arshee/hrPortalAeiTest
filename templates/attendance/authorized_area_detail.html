@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ area.areaName }} | Authorized Area{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <h1 class="h2 mb-1">{{ area.areaName }}</h1>
+            <p class="text-muted mb-0">Authorized attendance location details</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{% url 'attendance:edit_authorized_area' area.id %}" class="btn btn-primary">Edit</a>
+            <a href="{% url 'attendance:authorized_areas_list' %}" class="btn btn-outline-secondary">Back to areas</a>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <dl class="row mb-0">
+                <dt class="col-sm-3">Name</dt>
+                <dd class="col-sm-9">{{ area.areaName }}</dd>
+                <dt class="col-sm-3">Latitude</dt>
+                <dd class="col-sm-9">{{ area.latitude }}</dd>
+                <dt class="col-sm-3">Longitude</dt>
+                <dd class="col-sm-9">{{ area.longitude }}</dd>
+                <dt class="col-sm-3">Radius</dt>
+                <dd class="col-sm-9">{{ area.radius }} meters</dd>
+            </dl>
+        </div>
+    </div>
+</div>
+{% endblock %}

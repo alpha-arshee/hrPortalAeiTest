@@ -25,4 +25,8 @@ urlpatterns = [
     # Employee attendance marking
     path('request/', views.request_attendance, name='request_attendance'),
     path('my_requests/', views.my_attendance_requests, name='my_attendance_requests'),
+    path('authorized_areas/', views.authorizedAreaView, name='authorized_areas_list'),
+    path('authorized_areas/<int:area_id>/', views.authorized_area_detail, name='authorized_area_detail'),
+    path('authorized_areas/<int:area_id>/edit/', views.edit_authorized_area, name='edit_authorized_area'),
+    path('authorized_areas/<int:area_id>/delete/', views.delete_authorized_area, name='delete_authorized_area'),
 ]

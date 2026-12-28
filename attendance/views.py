@@ -8,13 +8,14 @@ from io import StringIO
 import logging
 
 from accounts.decorators import hr_admin_required
-from .forms import LeaveRequestForm, EmployeeAttendanceRequestForm
+from .forms import AuthorizedAreaForm, LeaveRequestForm, EmployeeAttendanceRequestForm
 from .forms import HRAddAttendanceForm
 from django.db.models import Q
-from .models import BiometricLog
+from .models import AuthorizedArea, BiometricLog
 from .models import Overtime
 
 from accounts.models import User
+from accounts.utils import get_user_count
 from datetime import date, datetime, time as dtime, timedelta
 from django.utils import timezone
 from .models import Leave
@@ -438,8 +439,7 @@ def hr_biometric_logs_view(request):
         logger.exception("Failed to compute present_today count")
 
     all_employees = list(User.objects.all())
-    # current_employees should reflect only active accounts
-    current_employees = len([emp for emp in all_employees if getattr(emp, 'is_active', False)])
+    current_employees = get_user_count(all_employees)['active_users']
     on_leave = current_employees - present_today
     
     
@@ -1393,4 +1393,64 @@ def my_attendance_requests(request):
         'requests': requests_list,
     }
     return render(request, 'attendance/my_attendance_requests.html', context)
+
+@login_required
+@hr_admin_required
+def authorizedAreaView(request):
+    """List authorized areas and create new ones."""
+    if request.method == 'POST':
+        form = AuthorizedAreaForm(request.POST)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Authorized area saved successfully.")
+            return redirect('attendance:authorized_areas_list')
+    else:
+        form = AuthorizedAreaForm()
+
+    context = {
+        'form': form,
+        'areas': AuthorizedArea.objects.all().order_by('areaName'),
+    }
+    return render(request, 'attendance/authorized_area.html', context)
+
+
+@login_required
+@hr_admin_required
+def authorized_area_detail(request, area_id):
+    """Display an authorized area's details."""
+    area = get_object_or_404(AuthorizedArea, pk=area_id)
+    return render(request, 'attendance/authorized_area_detail.html', {'area': area})
+
+
+@login_required
+@hr_admin_required
+@require_POST
+def delete_authorized_area(request, area_id):
+    """Delete an authorized area."""
+    area = get_object_or_404(AuthorizedArea, pk=area_id)
+    area.delete()
+    messages.success(request, "Authorized area deleted successfully.")
+    return redirect('attendance:authorized_areas_list')
+
+
+@login_required
+@hr_admin_required
+def edit_authorized_area(request, area_id):
+    """Edit an existing authorized area."""
+    area = get_object_or_404(AuthorizedArea, pk=area_id)
+
+    if request.method == 'POST':
+        form = AuthorizedAreaForm(request.POST, instance=area)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Authorized area updated successfully.")
+            return redirect('attendance:authorized_areas_list')
+    else:
+        form = AuthorizedAreaForm(instance=area)
+
+    context = {
+        'form': form,
+        'area': area,
+    }
+    return render(request, 'attendance/edit_authorized_area.html', context)
 

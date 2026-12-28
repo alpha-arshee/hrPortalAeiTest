@@ -328,3 +328,17 @@ class AttendanceRequest(models.Model):
 class BiometricSyncStatus(models.Model):
     id = models.IntegerField(primary_key=True, default=1)
     last_run_date = models.DateField(null=True, blank=True)
+    
+
+class AuthorizedArea(models.Model):
+    """
+    Represents a geographic area where employees are authorized to check in/out.
+    """
+    areaName = models.CharField(max_length=150, unique=True)
+    latitude = models.FloatField()
+    longitude = models.FloatField()
+    radius = models.FloatField(help_text="Radius in meters from the center point")
+    # created_at = models.DateTimeField(auto_now_add=True)
+    
+    def __str__(self):
+        return self.areaName

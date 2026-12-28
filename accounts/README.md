@@ -11,6 +11,11 @@ Models & core fields
 	- `is_approved` — boolean flag: new users default to `False` and require HR approval.
 	- HR-specific fields: `employee_id`, `pf_id`, `grade`, `department`, `hire_date` (see `models.py`).
 
+Reusable user counts
+- `accounts.utils.get_user_counts_json()` returns a Django `JsonResponse` with total, active, resigned, role, approval, and active-approved employee counts.
+- Call it from another view with `from accounts.utils import get_user_counts_json` and `return get_user_counts_json()`.
+- Use `get_user_count()` from the same module when code needs to read individual counts as a dictionary.
+
 Authentication flow
 - Registration: users sign up via the registration view/form. Submitted data is validated by `forms.py`.
 - Account creation: a `User` record is created with `is_approved=False` (unless created by a superuser/HR admin).

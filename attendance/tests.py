@@ -4,11 +4,20 @@ from unittest.mock import Mock, patch
 from django.test import RequestFactory, SimpleTestCase
 from django.urls import reverse
 from django.utils import timezone
+from django.core.management.base import CommandError
+from types import SimpleNamespace
 
 from accounts.models import User
 from .forms import EmployeeAttendanceRequestForm
-from .models import BiometricLog
-from .views import request_attendance
+from .models import AuthorizedArea, BiometricLog
+from .views import (
+    authorizedAreaView,
+    authorized_area_detail,
+    delete_authorized_area,
+    edit_authorized_area,
+    request_attendance,
+    fetch_biometric_data_view,
+)
 from .middleware import close_expired_employee_punches
 
 
@@ -228,3 +237,138 @@ class RequestAttendanceTests(SimpleTestCase):
             punch_out_time='17:00:00',
             punch_out_date=date(2026, 12, 8),
         )
+
+
+class FetchBiometricDataViewTests(SimpleTestCase):
+    def setUp(self):
+        self.request_factory = RequestFactory()
+        self.user = Mock()
+        self.user.is_authenticated = True
+        self.user.is_hr_admin.return_value = True
+
+    @patch('attendance.views.call_command')
+    @patch('attendance.views.messages.success')
+    def test_post_runs_fetch_command_and_redirects(self, success_message, call_command_mock):
+        call_command_mock.side_effect = lambda name, stdout: stdout.write('Fetched 3 records')
+        request = self.request_factory.post(reverse('attendance:fetch_biometric_data'))
+        request.user = self.user
+
+        response = fetch_biometric_data_view(request)
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, reverse('attendance:hr_biometric_logs'))
+        call_command_mock.assert_called_once()
+        self.assertEqual(call_command_mock.call_args.args[0], 'fetch_biometric_data')
+        success_message.assert_called_once_with(request, 'Fetched 3 records')
+
+    @patch('attendance.views.call_command', side_effect=CommandError('missing credentials'))
+    @patch('attendance.views.messages.error')
+    def test_command_error_is_reported_and_redirects(self, error_message, call_command_mock):
+        request = self.request_factory.post(reverse('attendance:fetch_biometric_data'))
+        request.user = self.user
+
+        response = fetch_biometric_data_view(request)
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, reverse('attendance:hr_biometric_logs'))
+        error_message.assert_called_once_with(
+            request,
+            'Biometric data fetch failed. Check the server logs for details.',
+        )
+
+    def test_get_does_not_run_fetch_command(self):
+        request = self.request_factory.get(reverse('attendance:fetch_biometric_data'))
+        request.user = self.user
+
+        with patch('attendance.views.call_command') as call_command_mock:
+            response = fetch_biometric_data_view(request)
+
+        self.assertEqual(response.status_code, 405)
+        call_command_mock.assert_not_called()
+
+
+class AuthorizedAreaViewTests(SimpleTestCase):
+    def setUp(self):
+        self.request_factory = RequestFactory()
+        self.user = Mock()
+        self.user.is_authenticated = True
+        self.user.is_hr_admin.return_value = True
+        self.area = SimpleNamespace(
+            id=3,
+            areaName='Main Office',
+            latitude=12.9,
+            longitude=77.6,
+            radius=150,
+        )
+
+    def make_request(self, method='get', data=None):
+        request = getattr(self.request_factory, method)(
+            reverse('attendance:authorized_areas_list'),
+            data or {},
+        )
+        request.user = self.user
+        return request
+
+    def test_list_renders_authorized_areas_and_create_form(self):
+        queryset = Mock()
+        queryset.order_by.return_value = [self.area]
+
+        with patch.object(AuthorizedArea.objects, 'all', return_value=queryset):
+            response = authorizedAreaView(self.make_request())
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Add authorized area')
+        self.assertContains(response, 'Main Office')
+        self.assertContains(response, reverse('attendance:authorized_area_detail', args=[3]))
+
+    @patch('attendance.views.messages.success')
+    @patch('attendance.views.AuthorizedAreaForm')
+    def test_create_saves_and_redirects(self, form_class, success_message):
+        form = form_class.return_value
+        form.is_valid.return_value = True
+
+        response = authorizedAreaView(self.make_request('post', {'areaName': 'New Office'}))
+
+        form.save.assert_called_once_with()
+        self.assertRedirects(response, reverse('attendance:authorized_areas_list'), fetch_redirect_response=False)
+        success_message.assert_called_once()
+
+    @patch('attendance.views.messages.success')
+    @patch('attendance.views.get_object_or_404')
+    def test_delete_requires_post_and_deletes_area(self, get_area, success_message):
+        get_area.return_value = self.area
+        get_area.return_value.delete = Mock()
+
+        response = delete_authorized_area(self.make_request('post'), area_id=3)
+
+        get_area.return_value.delete.assert_called_once_with()
+        self.assertRedirects(response, reverse('attendance:authorized_areas_list'), fetch_redirect_response=False)
+        success_message.assert_called_once()
+
+        get_area.reset_mock()
+        get_request = self.make_request()
+        response = delete_authorized_area(get_request, area_id=3)
+        self.assertEqual(response.status_code, 405)
+        get_area.assert_not_called()
+
+    @patch('attendance.views.messages.success')
+    @patch('attendance.views.get_object_or_404')
+    def test_edit_updates_and_redirects(self, get_area, success_message):
+        get_area.return_value = self.area
+        with patch('attendance.views.AuthorizedAreaForm') as form_class:
+            form_class.return_value.is_valid.return_value = True
+            response = edit_authorized_area(self.make_request('post', {'areaName': 'Updated'}), area_id=3)
+
+        form_class.return_value.save.assert_called_once_with()
+        self.assertRedirects(response, reverse('attendance:authorized_areas_list'), fetch_redirect_response=False)
+        success_message.assert_called_once()
+
+    @patch('attendance.views.get_object_or_404')
+    def test_detail_shows_area_fields(self, get_area):
+        get_area.return_value = self.area
+
+        response = authorized_area_detail(self.make_request(), area_id=3)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Main Office')
+        self.assertContains(response, '150 meters')

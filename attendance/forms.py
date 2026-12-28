@@ -1,6 +1,6 @@
 from django import forms
 from django.utils import timezone
-from .models import BiometricLog, Leave
+from .models import AuthorizedArea, BiometricLog, Leave
 from accounts.models import User
 
 class LeaveRequestForm(forms.ModelForm):
@@ -105,3 +105,14 @@ class EmployeeAttendanceRequestForm(forms.ModelForm):
 
         return cleaned
 
+
+class AuthorizedAreaForm(forms.ModelForm):
+    class Meta:
+        model = AuthorizedArea
+        fields = ['areaName', 'latitude', 'longitude', 'radius']
+        widgets = {
+            'areaName': forms.TextInput(attrs={'class':'form-control'}),
+            'latitude': forms.NumberInput(attrs={'class':'form-control', 'step':'any'}),
+            'longitude': forms.NumberInput(attrs={'class':'form-control', 'step':'any'}),
+            'radius': forms.NumberInput(attrs={'class':'form-control', 'step':'any'}),
+        }

@@ -17,6 +17,7 @@ import calendar
 from payroll.models import EmployeePayrollDetails
 from attendance.models import LeaveQuota
 from .models import BankingInfo, TaxInfo, User, EmployeeProfile, LoginAttempt, commonInfo
+from .utils import get_user_count
 from .forms import (
     UserRegistrationForm, UserLoginForm, ProfileUpdateForm,
     HRUserManagementForm, DepartmentSettingsForm
@@ -191,6 +192,7 @@ def user_logout(request):
     return redirect('accounts:login')
 
 
+
 @login_required
 def dashboard(request):
     """Role-based dashboard"""
@@ -203,15 +205,14 @@ def dashboard(request):
         try:
             # Count employees and HR admins safely (exclude other system/service accounts)
             all_employees = list(User.objects.filter(role__in=['employee', 'hr_admin']))
-            # current_employees should reflect only active accounts
-            current_employees = len([emp for emp in all_employees if getattr(emp, 'is_active', False)])
+            user_counts = get_user_count(all_employees)
+            current_employees = user_counts['active_users']
             
             # Count pending approvals
             pending_employees = [emp for emp in all_employees if not emp.is_approved]
             # pending_approvals = len(pending_employees)
-            hr_admins = [emp for emp in all_employees if emp.role == 'hr_admin']
-            hr_admin_count = len(hr_admins)
-            employee_count = len([emp for emp in all_employees if emp.role == 'employee'])
+            hr_admin_count = user_counts['hr_admin_count']
+            employee_count = user_counts['employee_count']
             # Get recent registrations and total count for the last 7 days
             recent_registrations_full = []
             cutoff_date = timezone.now() - timedelta(days=7)
@@ -224,7 +225,7 @@ def dashboard(request):
                     recent_registrations_full.append(emp)
 
             # total number of new registrations in the last week
-            total_new_this_week = len(recent_registrations_full)
+            total_new_this_week = get_user_count(recent_registrations_full)['total_users']
 
             # Sort and slice for the recent registrations table (limit to 5)
             recent_registrations_full.sort(key=lambda x: x.created_at, reverse=True)
@@ -288,6 +289,7 @@ def dashboard(request):
             todays_birthdays = [b for b in upcoming_birthdays if b.get('days_until') == 0]
 
             context.update({
+                'user_counts': user_counts,
                 'current_employees': current_employees,
                 'hr_admins_len': hr_admin_count,
                 'employee_count': employee_count,
@@ -315,7 +317,7 @@ def dashboard(request):
                 context['recent_attendance_logs'] = []
             # Additional quick KPIs
             try:
-                total_employees = len(all_employees)
+                total_employees = user_counts['total_users']
             except Exception:
                 total_employees = 0
 
@@ -404,7 +406,9 @@ def dashboard(request):
             try:
                 context['total_employees'] = total_employees
             except Exception:
-                context['total_employees'] = len(all_employees) if 'all_employees' in locals() else 0
+                context['total_employees'] = (
+                    user_counts['total_users'] if 'user_counts' in locals() else 0
+                )
 
             context['attendance_today'] = attendance_today if 'attendance_today' in locals() else 0
             context['employees_on_leave_today'] = employees_on_leave_today if 'employees_on_leave_today' in locals() else 0
@@ -416,6 +420,15 @@ def dashboard(request):
             # Fallback with minimal data
             messages.warning(request, 'Some dashboard data may not be available.')
             context.update({
+                'user_counts': {
+                    'total_users': 0,
+                    'active_users': 0,
+                    'resigned_users': 0,
+                    'hr_admin_count': 0,
+                    'employee_count': 0,
+                    'approved_users': 0,
+                    'pending_users': 0,
+                },
                 'current_employees': 0,
                 'pending_approvals': 0,
                 'recent_registrations': [],
@@ -608,7 +621,8 @@ def employee_management(request):
                 """Check if there are other pages"""
                 return self.paginator.num_pages > 1
         
-        page_obj = SimplePage(employees_page, page_number, employees_per_page, len(all_employees))
+        total_user_count = get_user_count(all_employees)['total_users']
+        page_obj = SimplePage(employees_page, page_number, employees_per_page, total_user_count)
         
     except Exception as e:
         # Fallback to empty results
@@ -1093,12 +1107,13 @@ def analytics(request):
     try:
         # Employee statistics - use safer queries
         all_employees = list(User.objects.filter(role='employee'))
-        current_employees = len(all_employees)
         all_hr_employees = list(User.objects.filter(role='hr_admin'))
-        hr_employee_count = len(all_hr_employees)
-        total_employees = current_employees + hr_employee_count
-        approved_employees = len([emp for emp in all_employees if emp.is_approved])+len([emp for emp in all_hr_employees if emp.is_approved])
-        pending_employees = len([emp for emp in all_employees if not emp.is_approved])+len([emp for emp in all_hr_employees if not emp.is_approved])
+        user_counts = get_user_count(all_employees + all_hr_employees)
+        current_employees = user_counts['employee_count']
+        hr_employee_count = user_counts['hr_admin_count']
+        total_employees = user_counts['total_users']
+        approved_employees = user_counts['approved_users']
+        pending_employees = user_counts['pending_users']
         
         
         # Recent activity - last 30 days
@@ -1133,14 +1148,21 @@ def analytics(request):
         try:
             now = timezone.now()
             # Active employees (role='employee' and is_active=True)
-            active_employees = len([emp for emp in all_employees if getattr(emp, 'is_active', False)])
-            active_employees += len([emp for emp in all_hr_employees if getattr(emp, 'is_active', False)])
+            active_employees = user_counts['active_users']
             # New joinees this month
             start_of_month = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
-            new_joinees_month = len([emp for emp in all_employees if getattr(emp, 'created_at', None) and emp.created_at >= start_of_month])
+            new_joinees_month = get_user_count([
+                emp for emp in all_employees
+                if getattr(emp, 'created_at', None) and emp.created_at >= start_of_month
+            ])['total_users']
 
             # Attrition rate (approx): number of employees deactivated in last 30 days / total_employees
-            deactivated_last_30 = len([emp for emp in all_employees if (not getattr(emp, 'is_active', True)) and getattr(emp, 'updated_at', None) and emp.updated_at >= cutoff_date])
+            deactivated_last_30 = get_user_count([
+                emp for emp in all_employees
+                if (not getattr(emp, 'is_active', True))
+                and getattr(emp, 'updated_at', None)
+                and emp.updated_at >= cutoff_date
+            ])['total_users']
             try:
                 attrition_rate = round((deactivated_last_30 / total_employees) * 100, 1) if total_employees else 0.0
             except Exception:
