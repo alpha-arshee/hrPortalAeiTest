@@ -21,7 +21,7 @@
             </p>
         </div>
 
-        <div>
+        <div class="attendance-action-buttons">
             <a class="btn btn-primary"
                href="{% url 'attendance:employee_attendance_log' %}">
 
@@ -29,7 +29,7 @@
                 Employees Attendance Log
 
             </a>
-            <form method="post" action="{% url 'attendance:fetch_biometric_data' %}" class="d-inline">
+            <form method="post" action="{% url 'attendance:fetch_biometric_data' %}" class="m-0">
                 {% csrf_token %}
                 <button class="btn btn-success" type="submit">
                     <i class="fas fa-sync me-2"></i>
@@ -101,27 +101,30 @@
 
     <div class="card attendance-card">
 
-        <div class="card-header d-flex justify-content-between align-items-center">
+        <div class="card-header biometric-logs-header">
+            <div class="biometric-logs-title">
+                <h5 class="mb-0">
+                    <i class="fas fa-fingerprint me-2"></i>
+                    Recent Biometric Logs
+                </h5>
+                <span class="badge bg-light text-dark">
+                    {{ page_obj.paginator.count }} Records
+                </span>
+            </div>
 
-            <h5 class="mb-0">
-                <i class="fas fa-fingerprint me-2"></i>
-                Recent Biometric Logs
-            </h5>
-
-            <span class="badge bg-light text-dark">
-                {{ page_obj.paginator.count }} Records
-            </span>
-
-            <form method="get" class="d-flex align-items-center gap-2">
-                <label for="biometric-month" class="mb-0">Month</label>
-                <input id="biometric-month" class="form-control" type="month" name="month"
-                       value="{{ selected_month }}">
-                <button class="btn btn-outline-primary" type="submit">Filter</button>
-                {% if selected_month %}
-                <a class="btn btn-outline-secondary" href="{% url 'attendance:hr_biometric_logs' %}">Clear</a>
-                {% endif %}
+            <form method="get" class="biometric-month-filter">
+                <div class="biometric-month-field">
+                    <label for="biometric-month" class="mb-0">Month</label>
+                    <input id="biometric-month" class="form-control" type="month" name="month"
+                           value="{{ selected_month }}">
+                </div>
+                <div class="biometric-month-actions">
+                    <button class="btn btn-outline-primary" type="submit">Filter</button>
+                    {% if selected_month %}
+                    <a class="btn btn-outline-secondary" href="{% url 'attendance:hr_biometric_logs' %}">Clear</a>
+                    {% endif %}
+                </div>
             </form>
-
         </div>
 
         <div class="card-body p-0">
@@ -353,7 +356,7 @@
 }
 
 .stat-card{
-    background:#fff;
+    /* background:#fff; */
     border-radius:18px;
     padding:24px;
     display:flex;
@@ -447,7 +450,7 @@
 .attendance-page .stat-card p { color: #8592a3; }
 .attendance-page .stat-icon { border-radius: 10px; }
 .attendance-page .attendance-card .card-header { flex-wrap: wrap; gap: 12px; color: #566a7f; border-color: #e4e6e8; }
-.attendance-page .attendance-card .card-header form { flex-wrap: wrap; }
+/* .attendance-page .attendance-card .card-header form { flex-wrap: wrap; } */
 .attendance-page .attendance-table thead { background: #f8f8fc; }
 .attendance-page .attendance-table th, .attendance-page .attendance-table td { color: #566a7f; border-color: #e4e6e8; }
 .attendance-page .employee-id { color: #696cff; }
@@ -456,6 +459,83 @@
 .attendance-page .btn-primary { background: #696cff; border-color: #696cff; }
 .attendance-page .btn-outline-primary { color: #696cff; border-color: #696cff; }
 .attendance-page :focus-visible { outline: 3px solid rgba(105,108,255,.45); outline-offset: 2px; }
+.attendance-action-buttons {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+.attendance-action-buttons form { margin: 0; }
+.attendance-action-buttons .btn {
+    display: inline-flex;
+    width: 100%;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+}
+.attendance-page .biometric-logs-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+}
+.biometric-logs-title {
+    display: flex;
+    min-width: 0;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+.biometric-month-filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 8px;
+    margin: 0;
+}
+.biometric-month-field {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.biometric-month-field label { white-space: nowrap; }
+.biometric-month-field .form-control {
+    width: auto;
+    min-width: 180px;
+}
+.biometric-month-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+@media (max-width: 575.98px) {
+    .attendance-action-buttons {
+        width: 100%;
+        grid-template-columns: 1fr;
+    }
+}
+@media (max-width: 767.98px) {
+    .attendance-page .biometric-logs-header { align-items: stretch; }
+    .biometric-logs-title {
+        width: 100%;
+        justify-content: space-between;
+    }
+    .biometric-month-filter {
+        width: 100%;
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .biometric-month-field {
+        width: 100%;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 4px;
+    }
+    .biometric-month-field .form-control {
+        width: 100%;
+        min-width: 0;
+    }
+    .biometric-month-actions { align-self: flex-start; }
+}
 @media (max-width: 767.98px) { .attendance-page { padding-left: 1rem !important; padding-right: 1rem !important; } }
 </style>
 

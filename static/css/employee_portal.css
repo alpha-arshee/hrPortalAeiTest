@@ -778,6 +778,61 @@
     color: var(--employee-text);
 }
 
+.employee-dark-mode .employee-content .attendance-page {
+    background: var(--employee-canvas);
+    color: var(--employee-text);
+}
+
+.employee-dark-mode .employee-content .attendance-page .card,
+.employee-dark-mode .employee-content .attendance-page .summary-card,
+.employee-dark-mode .employee-content .attendance-page .balance-card,
+.employee-dark-mode .employee-content .attendance-page .step-box {
+    border-color: var(--employee-border) !important;
+    background-color: var(--employee-surface) !important;
+    color: var(--employee-text);
+}
+
+.employee-dark-mode .employee-content .attendance-page .card-header {
+    border-color: var(--employee-border) !important;
+    background-color: var(--employee-surface) !important;
+    color: var(--employee-text);
+}
+
+.employee-dark-mode .employee-content .attendance-page h1,
+.employee-dark-mode .employee-content .attendance-page h2,
+.employee-dark-mode .employee-content .attendance-page h3,
+.employee-dark-mode .employee-content .attendance-page h4,
+.employee-dark-mode .employee-content .attendance-page h5,
+.employee-dark-mode .employee-content .attendance-page h6,
+.employee-dark-mode .employee-content .attendance-page p,
+.employee-dark-mode .employee-content .attendance-page label,
+.employee-dark-mode .employee-content .attendance-page .table th,
+.employee-dark-mode .employee-content .attendance-page .table td {
+    color: var(--employee-text);
+}
+
+.employee-dark-mode .employee-content .attendance-page .table thead th {
+    border-color: var(--employee-border);
+    background-color: #34354b !important;
+}
+
+.employee-dark-mode .employee-content .attendance-page .location-pending {
+    background-color: #34354b;
+    color: var(--employee-text);
+}
+
+.employee-dark-mode .employee-content .attendance-page .location-success {
+    border-color: #35644f;
+    background-color: #203b33;
+    color: #8bd1ad;
+}
+
+.employee-dark-mode .employee-content .attendance-page .location-error {
+    border-color: #70404b;
+    background-color: #442d35;
+    color: #f0a3b1;
+}
+
 @media (max-width: 991.98px) {
     .employee-sidebar {
         width: min(280px, 84vw);

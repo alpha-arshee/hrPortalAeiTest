@@ -341,7 +341,8 @@
 }
 
 .portal-shell.portal-dark-mode .dash,
-.portal-shell.portal-dark-mode .em-page {
+.portal-shell.portal-dark-mode .em-page,
+.portal-shell.portal-dark-mode .att-page {
     --surface: var(--saas-canvas);
     --card-bg: var(--saas-surface);
     --border: var(--saas-border);
@@ -359,6 +360,98 @@
     --shadow-sm: var(--saas-shadow);
     background: var(--saas-canvas);
     color: var(--saas-text);
+}
+
+.portal-shell.portal-dark-mode .attendance-page {
+    background: var(--saas-canvas);
+    color: var(--saas-text);
+}
+
+.portal-shell.portal-dark-mode .attendance-page .card,
+.portal-shell.portal-dark-mode .attendance-page .summary-card,
+.portal-shell.portal-dark-mode .attendance-page .balance-card,
+.portal-shell.portal-dark-mode .attendance-page .step-box {
+    border-color: var(--saas-border) !important;
+    background-color: var(--saas-surface) !important;
+    color: var(--saas-text);
+}
+
+.portal-shell.portal-dark-mode .attendance-page .card-header {
+    border-color: var(--saas-border) !important;
+    background-color: var(--saas-surface) !important;
+    color: var(--saas-text);
+}
+
+.portal-shell.portal-dark-mode .attendance-page h1,
+.portal-shell.portal-dark-mode .attendance-page h2,
+.portal-shell.portal-dark-mode .attendance-page h3,
+.portal-shell.portal-dark-mode .attendance-page h4,
+.portal-shell.portal-dark-mode .attendance-page h5,
+.portal-shell.portal-dark-mode .attendance-page h6,
+.portal-shell.portal-dark-mode .attendance-page p,
+.portal-shell.portal-dark-mode .attendance-page label,
+.portal-shell.portal-dark-mode .attendance-page .table th,
+.portal-shell.portal-dark-mode .attendance-page .table td {
+    color: var(--saas-text);
+}
+
+.portal-shell.portal-dark-mode .attendance-page .table thead th {
+    border-color: var(--saas-border);
+    background-color: #34354b !important;
+}
+
+.portal-shell.portal-dark-mode .attendance-page .location-pending {
+    background-color: #34354b;
+    color: var(--saas-text);
+}
+
+.portal-shell.portal-dark-mode .attendance-page .location-success {
+    border-color: #35644f;
+    background-color: #203b33;
+    color: #8bd1ad;
+}
+
+.portal-shell.portal-dark-mode .attendance-page .location-error {
+    border-color: #70404b;
+    background-color: #442d35;
+    color: #f0a3b1;
+}
+
+.portal-shell.portal-dark-mode .hr-payroll-dashboard-page,
+.portal-shell.portal-dark-mode .hr-advance-requests-page,
+.portal-shell.portal-dark-mode .payroll-records-page,
+.portal-shell.portal-dark-mode .payroll-generate-page,
+.portal-shell.portal-dark-mode .payroll-advance-request-page,
+.portal-shell.portal-dark-mode .payroll-user-dashboard,
+.portal-shell.portal-dark-mode .payroll-status-page {
+    background: var(--saas-canvas) !important;
+    color: var(--saas-text);
+}
+
+.portal-shell.portal-dark-mode .payroll-generate-page table {
+    border-color: var(--saas-border);
+    background-color: var(--saas-surface);
+    color: var(--saas-text);
+}
+
+.portal-shell.portal-dark-mode .payroll-generate-page h2,
+.portal-shell.portal-dark-mode .payroll-generate-page h4,
+.portal-shell.portal-dark-mode .payroll-generate-page h5,
+.portal-shell.portal-dark-mode .payroll-generate-page table th {
+    color: var(--saas-text);
+}
+
+.portal-shell.portal-dark-mode .payroll-generate-page #total_earnings,
+.portal-shell.portal-dark-mode .payroll-generate-page #total_deductions,
+.portal-shell.portal-dark-mode .payroll-generate-page #net_pay {
+    background-color: #34354b;
+    color: var(--saas-text);
+}
+
+.portal-shell.portal-dark-mode .payroll-user-dashboard .empty-icon,
+.portal-shell.portal-dark-mode .payroll-advance-request-page .empty-icon {
+    background-color: #34354b;
+    color: var(--saas-muted);
 }
 
 @media (max-width: 991.98px) {
