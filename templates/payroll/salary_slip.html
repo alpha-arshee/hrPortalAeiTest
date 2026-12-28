@@ -3,9 +3,28 @@
 {% block content %}
 
 <style>
+    @page {
+        size: A4 portrait;
+        margin: 8mm;
+    }
+
+    @media print {
+        body {
+            background: #fff;
+            padding: 0;
+        }
+
+        .payslip-box {
+            width: 100%;
+            margin: 0;
+            box-sizing: border-box;
+        }
+    }
+
     body {
         font-family: Arial, Helvetica, sans-serif;
-        background: #f7f7f7;
+        color: #000;
+        background: #fff;
         margin: 0;
         padding: 25px;
     }
@@ -43,11 +62,10 @@
 
     .section-title {
         font-weight: bold;
-        background: #e6e6e6;
+        background: #fff;
         padding: 6px 10px;
         border-top: 2px solid #000;
         border-bottom: 2px solid #000;
-
     }
 
     .two-col {
@@ -56,11 +74,17 @@
 
     .col {
         width: 50%;
+        min-width: 0;
+        box-sizing: border-box;
+    }
+
+    table {
+        border-collapse: collapse;
+        border-spacing: 0;
     }
 
     .col table {
         width: 100%;
-        border-collapse: collapse;
         margin-bottom: 0;
     }
 
@@ -115,7 +139,7 @@
     </div>
 
     <!-- Employee + Bank Sections Title Row -->
-    <div class="two-col" style="border-bottom: 2px solid #000;">
+    <div class="two-col">
         <div class="col section-title">Employee Details:</div>
         <div class="col section-title" style="border-left: none;">Bank & Other Statutory Details:</div>
     </div>
@@ -208,12 +232,13 @@
     </div>
 
     <!-- Attendance -->
-    <div class="section-title" style=" border-bottom: 4px solid #000; border-top: 4px solid #000; ">Attendance Details:
+    <div class="section-title">Attendance Details:
     </div>
     <table class="attendance-table" style="width:100%;border-top:none; border-spacing: 0px;">
         <tr>
             <td style="border: none;"><b>Days In Month:</b> {{ days_in_month }}</td>
             <td style="border: none;"><b>Present Days:</b> {{ present_days }}</td>
+            <td style="border: none;"><b>Absent Days:</b> {{ absent_days }}</td>
         </tr>
     </table>
 
@@ -221,7 +246,7 @@
     <div class="two-col">
         <!-- Earnings -->
         <div class="col">
-            <div class="section-title" style="border-bottom: 4px solid #000; border-top: 4px solid #000;">Earning</div>
+            <div class="section-title">Earning</div>
             <table class="earn-table" style="border-right: #000 2px solid; border-spacing: 0px;">
 
                 <tr style="border-bottom: 2px solid #000; ">
@@ -264,14 +289,17 @@
                     <td>Bonus :</td>
                     <td class="right">{{ bonus }}</td>
                 </tr>
+                <tr>
+                    <td>Overtime ({{ overtime_hours }} hrs) :</td>
+                    <td class="right">{{ overtime_compensation }}</td>
+                </tr>
 
             </table>
         </div>
 
         <!-- Deductions -->
         <div class="col">
-            <div class="section-title"
-                style="border-bottom: 4px solid #000; border-top: 4px solid #000; border-spacing: 0;">Deduction</div>
+            <div class="section-title">Deduction</div>
             <table class="deduct-table" style="border-spacing: 0px;">
 
                 <tr style="border-bottom: 2px solid #000; ">

@@ -470,7 +470,7 @@ def generate_payroll(request, payroll_id):
                     Q(user=details.user) | Q(employee_id=emp_id),
                     punch_date__gte=period_start,
                     punch_date__lte=period_end,
-                    status='0'
+                    status__in=['0', 'IN']
                 ).values_list('punch_date', flat=True)
                 punch_dates = list(logs_qs)
                 present_dates = set()
@@ -693,7 +693,7 @@ def generate_payroll(request, payroll_id):
                     Q(user=details.user) | Q(employee_id=emp_id),
                     punch_date__gte=period_start,
                     punch_date__lte=period_end,
-                    status='0'
+                    status__in=['0', 'IN']
                 ).values_list('punch_date', flat=True)
                 punch_dates = list(logs_qs)
                 present_dates = set()
@@ -994,13 +994,94 @@ def salary_slip_view(request):
     return render(request, 'payroll/salary_slip.html')
 
 
+def _build_salary_slip_pdf(request, context):
+    import base64
+    import mimetypes
+    import os
+    import shutil
+    import subprocess
+    from pathlib import Path
+    from tempfile import TemporaryDirectory
+
+    from django.contrib.staticfiles import finders
+
+    browser = os.environ.get('SALARY_SLIP_BROWSER')
+    candidates = [
+        browser,
+        shutil.which('msedge'),
+        shutil.which('chrome'),
+        shutil.which('chromium'),
+        shutil.which('chromium-browser'),
+    ]
+    if os.name == 'nt':
+        program_files = [
+            os.environ.get('PROGRAMFILES(X86)', ''),
+            os.environ.get('PROGRAMFILES', ''),
+        ]
+        candidates.extend(
+            os.path.join(folder, product, 'Application', executable)
+            for folder in program_files if folder
+            for product, executable in (
+                ('Microsoft\\Edge', 'msedge.exe'),
+                ('Google\\Chrome', 'chrome.exe'),
+            )
+        )
+    browser_path = next(
+        (path for path in candidates if path and os.path.isfile(path)),
+        None,
+    )
+    if browser_path is None:
+        raise FileNotFoundError(
+            'Install Chrome or Edge, or set SALARY_SLIP_BROWSER to its executable.'
+        )
+
+    rendered = render(request, 'payroll/salary_slip.html', context)
+    html_content = rendered.content.decode(rendered.charset or 'utf-8')
+    logo_path = finders.find('logo.jpeg')
+    if logo_path:
+        mime_type = mimetypes.guess_type(logo_path)[0] or 'image/jpeg'
+        with open(logo_path, 'rb') as logo_file:
+            logo_data = base64.b64encode(logo_file.read()).decode('ascii')
+        html_content = html_content.replace(
+            '/static/logo.jpeg',
+            'data:{};base64,{}'.format(mime_type, logo_data),
+        )
+
+    with TemporaryDirectory(prefix='salary-slip-') as temp_dir:
+        temp_path = Path(temp_dir)
+        html_path = temp_path / 'salary-slip.html'
+        pdf_path = temp_path / 'salary-slip.pdf'
+        profile_path = temp_path / 'browser-profile'
+        html_path.write_text(html_content, encoding='utf-8')
+        subprocess.run(
+            [
+                browser_path,
+                '--headless',
+                '--disable-gpu',
+                '--disable-extensions',
+                '--no-first-run',
+                '--no-pdf-header-footer',
+                '--user-data-dir={}'.format(profile_path),
+                '--print-to-pdf={}'.format(pdf_path),
+                html_path.as_uri(),
+            ],
+            check=True,
+            capture_output=True,
+            timeout=60,
+            creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0),
+        )
+        pdf_content = pdf_path.read_bytes()
+
+    if not pdf_content.startswith(b'%PDF-'):
+        raise RuntimeError('The browser did not produce a valid salary slip PDF.')
+    return pdf_content
+
+
 @login_required
 def salary_slip_download(request, gen_id):
     """Return a salary slip for a generated payroll as a download.
 
-    Attempts to create a PDF using ReportLab if available. If ReportLab
-    isn't installed, returns an HTML attachment so the browser will
-    download the rendered slip.
+    Render the salary-slip data to a formatted PDF download.
     """
     try:
         gen = GeneratePayroll.objects.get(id=gen_id)
@@ -1016,6 +1097,8 @@ def salary_slip_download(request, gen_id):
 
     # Build a template-friendly context from the generated payroll and related objects
     def _fmt(v):
+        if v is None:
+            return ''
         try:
             return str(v)
         except Exception:
@@ -1075,6 +1158,8 @@ def salary_slip_download(request, gen_id):
     education_d = _to_decimal_local(getattr(gen, 'education_allowance', None))
     transport_d = _to_decimal_local(getattr(gen, 'transport_allowance', None))
     bonus_d = _to_decimal_local(getattr(gen, 'bonuses', None))
+    overtime_d = _to_decimal_local(getattr(gen, 'overtime_compensation', None))
+    overtime_hours_d = _to_decimal_local(getattr(gen, 'overtime_hours', None))
 
     epf_d = _to_decimal_local(getattr(gen, 'epf_contribution', None))
     esi_d = _to_decimal_local(getattr(gen, 'esi_contribution', None))
@@ -1082,11 +1167,10 @@ def salary_slip_download(request, gen_id):
     tds_d = _to_decimal_local(getattr(gen, 'tds', None))
     advance_adj_d = _to_decimal_local(getattr(gen, 'advance_adjustment', None))
 
-    total_earning = basic_d + hra_d + special_d + convey_d + food_d + medical_d + education_d + transport_d + bonus_d
+    total_earning = basic_d + hra_d + special_d + convey_d + food_d + medical_d + education_d + transport_d + bonus_d + overtime_d
     total_deduction = epf_d + esi_d + prof_tax_d + tds_d + advance_adj_d
-    # Round net salary to nearest rupee (rounded off)
     try:
-        net_salary = (total_earning - total_deduction).quantize(Decimal('1'), rounding=ROUND_HALF_UP)
+        net_salary = (total_earning - total_deduction).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
     except Exception:
         net_salary = total_earning - total_deduction
     # Convert net salary to words using num2words if available
@@ -1120,6 +1204,7 @@ def salary_slip_download(request, gen_id):
         'esi_no': _fmt(getattr(tax, 'esi_number', '') if tax else ''),
         'days_in_month': '{month_days}'.format(month_days=_calendar.monthrange(year, month)[1]),
         'present_days': getattr(gen, 'present_days', 0),
+        'absent_days': getattr(gen, 'absent_days', 0),
         'basic': _fmt(getattr(gen, 'basic_salary', '')),
         'hra': _fmt(getattr(gen, 'hra', '')),
         'conveyance': _fmt(getattr(gen, 'conveyance_allowances', '')),
@@ -1129,6 +1214,8 @@ def salary_slip_download(request, gen_id):
         'transport': _fmt(getattr(gen, 'transport_allowance', '')),
         'special_allowance': _fmt(getattr(gen, 'special_allowances', '')),
         'bonus': _fmt(getattr(gen, 'bonuses', '')),
+        'overtime_hours': _fmt(overtime_hours_d),
+        'overtime_compensation': _fmt(overtime_d),
         'total_earning': _fmt(total_earning),
         'epf': _fmt(getattr(gen, 'epf_contribution', '')),
         'esi': _fmt(getattr(gen, 'esi_contribution', '')),
@@ -1140,8 +1227,14 @@ def salary_slip_download(request, gen_id):
         'amount_in_words': amount_in_words,
     }
 
-    # Prefer PDF via ReportLab if available
+    # Print the existing HTML template to preserve its layout.
     try:
+        pdf_content = _build_salary_slip_pdf(request, tmpl_ctx)
+        filename = f"salary_slip_{tmpl_ctx['emp_code'] or user_obj.username}_{tmpl_ctx['month']}_{tmpl_ctx['year']}.pdf"
+        response = HttpResponse(pdf_content, content_type='application/pdf')
+        response['Content-Disposition'] = f'attachment; filename="{filename}"'
+        return response
+
     #     from reportlab.lib.pagesizes import A4
     #     from reportlab.pdfgen import canvas
     #     from io import BytesIO
@@ -1258,10 +1351,6 @@ def salary_slip_download(request, gen_id):
             # If anything fails, fall back to the original rendered HTML
             pass
 
-        filename = f"salary_slip_{tmpl_ctx['emp_code'] or user_obj.username}_{tmpl_ctx['month']}_{tmpl_ctx['year']}.html"
-        resp = HttpResponse(html_str.encode('utf-8'), content_type='text/html; charset=utf-8')
-        resp['Content-Disposition'] = f'attachment; filename="{filename}"'
-        return resp
         from reportlab.lib.pagesizes import A4
         from reportlab.pdfgen import canvas
         from io import BytesIO
@@ -1367,11 +1456,5 @@ def salary_slip_download(request, gen_id):
         response.write(pdf)
         return response
 
-    except Exception:
-        # Fallback: render HTML and return as attachment
-        rendered = render(request, 'payroll/salary_slip.html', {'g': gen})
-        html_content = rendered.content if hasattr(rendered, 'content') else rendered
-        filename = f"salary_slip_{gen.user.employee_id or gen.user.username}_{gen.month}_{gen.year}.html"
-        resp = HttpResponse(html_content, content_type='text/html')
-        resp['Content-Disposition'] = f'attachment; filename="{filename}"'
-        return resp
+    except Exception as exc:
+        raise RuntimeError('Unable to generate the salary slip PDF.') from exc
