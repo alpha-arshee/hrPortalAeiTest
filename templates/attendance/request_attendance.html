@@ -109,6 +109,13 @@
                                     <span>Fetching a location accurate to within 300 meters...</span>
                                 </div>
 
+                                {% if location_authorization_error %}
+                                    <div class="location-status location-error mt-2" role="alert">
+                                        <i class="fas fa-circle-exclamation me-2"></i>
+                                        <span>{{ location_authorization_error }}</span>
+                                    </div>
+                                {% endif %}
+
                             </div>
 
                         </div>

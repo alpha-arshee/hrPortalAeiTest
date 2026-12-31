@@ -98,7 +98,13 @@ class EmployeeAttendanceRequestForm(forms.ModelForm):
 
     def clean(self):
         cleaned = super().clean()
+        latitude = cleaned.get('latitude')
+        longitude = cleaned.get('longitude')
         accuracy = cleaned.get('location_accuracy')
+        if latitude is not None and not -90 <= latitude <= 90:
+            self.add_error('latitude', 'Latitude must be between -90 and 90 degrees.')
+        if longitude is not None and not -180 <= longitude <= 180:
+            self.add_error('longitude', 'Longitude must be between -180 and 180 degrees.')
         if accuracy is not None and not 0 <= accuracy <= 300:
             self.add_error(
                 'location_accuracy',

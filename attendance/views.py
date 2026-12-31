@@ -1247,6 +1247,87 @@ def _punch_out_available_at(attendance_log):
         return None
 
 
+def _get_user_authorized_areas(user):
+    if user.pk is None:
+        return []
+
+    users_field = AuthorizedArea._meta.get_field('users')
+    through_model = users_field.remote_field.through
+    user_field_name = users_field.m2m_reverse_field_name()
+    area_field_name = users_field.m2m_field_name()
+    area_ids = list(
+        through_model.objects.filter(
+            **{f'{user_field_name}_id': user.pk}
+        ).values_list(f'{area_field_name}_id', flat=True)
+    )
+    if not area_ids:
+        return []
+    return list(AuthorizedArea.objects.filter(pk__in=area_ids))
+
+
+def _distance_between_coordinates_meters(latitude_1, longitude_1, latitude_2, longitude_2):
+    earth_radius_meters = 6_371_000
+    latitude_delta = math.radians(latitude_2 - latitude_1)
+    longitude_delta = math.radians(longitude_2 - longitude_1)
+    haversine = (
+        math.sin(latitude_delta / 2) ** 2
+        + math.cos(math.radians(latitude_1))
+        * math.cos(math.radians(latitude_2))
+        * math.sin(longitude_delta / 2) ** 2
+    )
+    haversine = min(1.0, haversine)
+    return earth_radius_meters * 2 * math.atan2(
+        math.sqrt(haversine),
+        math.sqrt(1 - haversine),
+    )
+
+
+def _is_user_location_authorized(user, latitude, longitude):
+    areas = _get_user_authorized_areas(user)
+    if not areas:
+        return True
+
+    return any(
+        _distance_between_coordinates_meters(
+            latitude,
+            longitude,
+            area.latitude,
+            area.longitude,
+        ) <= area.radius
+        for area in areas
+    )
+
+
+def _render_attendance_form(request, form, today, employee_id, location_authorization_error=None):
+    today_logs = list(BiometricLog.objects.filter(
+        employee_id=employee_id,
+        punch_date=today,
+        status='IN',
+    ))
+    attendance_log = _get_punch_log_for_punch_out(today_logs)
+    has_today_punch_in = bool(today_logs)
+    punch_out_available_at = (
+        _punch_out_available_at(attendance_log)
+        if attendance_log and not attendance_log.punch_out_time
+        else None
+    )
+    can_punch_out = bool(
+        punch_out_available_at
+        and timezone.localtime() >= punch_out_available_at
+    )
+    context = {
+        'form': form,
+        'today': today,
+        'attendance_log': attendance_log,
+        'can_punch_in': not has_today_punch_in,
+        'can_punch_out': can_punch_out,
+        'punch_out_available_at': punch_out_available_at,
+        'punch_out_source_required': bool(today_logs and not attendance_log),
+        'location_authorization_error': location_authorization_error,
+    }
+    return render(request, 'attendance/request_attendance.html', context)
+
+
 @login_required
 def request_attendance(request):
     """Record same-day employee punch-in and punch-out events."""
@@ -1260,6 +1341,19 @@ def request_attendance(request):
             messages.error(request, 'Choose Punch In or Punch Out to submit attendance.')
         elif form.is_valid():
             try:
+                latitude = form.cleaned_data['latitude']
+                longitude = form.cleaned_data['longitude']
+                if not _is_user_location_authorized(request.user, latitude, longitude):
+                    return _render_attendance_form(
+                        request,
+                        form,
+                        today,
+                        employee_id,
+                        location_authorization_error=(
+                            'Your current location is outside the authorized areas assigned to your account.'
+                        ),
+                    )
+
                 today_logs = list(BiometricLog.objects.filter(
                     employee_id=employee_id,
                     punch_date=today,
@@ -1281,12 +1375,12 @@ def request_attendance(request):
                     attendance_log.punch_time = now.time().replace(microsecond=0).isoformat(timespec='seconds')
                     attendance_log.status = 'IN'
                     attendance_log.device_id = 'EMPLOYEE_REQUEST'
-                    latitude = form.cleaned_data.get('latitude')
-                    longitude = form.cleaned_data.get('longitude')
-                    if latitude is not None and longitude is not None:
-                        location_data = reverse_geocode(latitude, longitude)
-                        if location_data:
-                            attendance_log.location_address = location_data.get('full_address')
+                    attendance_log.latitude = latitude
+                    attendance_log.longitude = longitude
+                    attendance_log.location_accuracy = form.cleaned_data['location_accuracy']
+                    location_data = reverse_geocode(latitude, longitude)
+                    if location_data:
+                        attendance_log.location_address = location_data.get('full_address')
                     attendance_log.save()
 
                     messages.success(request, "Punch In recorded successfully.")
@@ -1314,8 +1408,8 @@ def request_attendance(request):
 
                     attendance_log.punch_out_time = now.time().replace(microsecond=0).isoformat(timespec='seconds')
                     attendance_log.punch_out_date = today
-                    punch_out_latitude = form.cleaned_data['latitude']
-                    punch_out_longitude = form.cleaned_data['longitude']
+                    punch_out_latitude = latitude
+                    punch_out_longitude = longitude
                     punch_out_accuracy = form.cleaned_data['location_accuracy']
                     punch_out_location = reverse_geocode(
                         punch_out_latitude,
@@ -1353,32 +1447,7 @@ def request_attendance(request):
     else:
         form = EmployeeAttendanceRequestForm()
 
-    today_logs = list(BiometricLog.objects.filter(
-        employee_id=employee_id,
-        punch_date=today,
-        status='IN',
-    ))
-    attendance_log = _get_punch_log_for_punch_out(today_logs)
-    has_today_punch_in = bool(today_logs)
-    punch_out_available_at = (
-        _punch_out_available_at(attendance_log)
-        if attendance_log and not attendance_log.punch_out_time
-        else None
-    )
-    can_punch_out = bool(
-        punch_out_available_at
-        and timezone.localtime() >= punch_out_available_at
-    )
-    context = {
-        'form': form,
-        'today': today,
-        'attendance_log': attendance_log,
-        'can_punch_in': not has_today_punch_in,
-        'can_punch_out': can_punch_out,
-        'punch_out_available_at': punch_out_available_at,
-        'punch_out_source_required': bool(today_logs and not attendance_log),
-    }
-    return render(request, 'attendance/request_attendance.html', context)
+    return _render_attendance_form(request, form, today, employee_id)
 
 
 

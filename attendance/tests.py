@@ -20,6 +20,8 @@ from .views import (
     edit_authorized_area,
     request_attendance,
     fetch_biometric_data_view,
+    _distance_between_coordinates_meters,
+    _is_user_location_authorized,
 )
 from .middleware import close_expired_employee_punches
 
@@ -35,6 +37,110 @@ class RequestAttendanceTests(SimpleTestCase):
         self.assertNotIn('punch_date', form.fields)
         self.assertFalse(form.is_valid())
         self.assertIn('300 meters', form.errors['location_accuracy'][0])
+
+    def test_form_rejects_invalid_coordinate_ranges(self):
+        form = EmployeeAttendanceRequestForm(data={
+            'latitude': '91',
+            'longitude': '181',
+            'location_accuracy': '10',
+        })
+
+        self.assertFalse(form.is_valid())
+        self.assertIn('latitude', form.errors)
+        self.assertIn('longitude', form.errors)
+
+
+class AuthorizedAreaAttendanceTests(SimpleTestCase):
+    def setUp(self):
+        self.request_factory = RequestFactory()
+        self.user = User(username='employee', employee_id='123')
+        self.user.pk = 42
+        self.area = SimpleNamespace(latitude=0.0, longitude=0.0, radius=200.0)
+
+    def test_user_location_must_be_inside_any_assigned_area_radius(self):
+        another_area = SimpleNamespace(latitude=1.0, longitude=1.0, radius=200.0)
+        with patch(
+            'attendance.views._get_user_authorized_areas',
+            return_value=[self.area, another_area],
+        ):
+            self.assertTrue(_is_user_location_authorized(self.user, 0.0016, 0.0))
+            self.assertTrue(_is_user_location_authorized(self.user, 1.0, 1.0))
+            self.assertFalse(_is_user_location_authorized(self.user, 0.002, 0.0))
+
+    def test_distance_is_calculated_in_meters(self):
+        distance = _distance_between_coordinates_meters(0.0, 0.0, 0.001, 0.0)
+
+        self.assertAlmostEqual(distance, 111.2, places=1)
+
+    def test_user_without_assigned_areas_can_mark_from_anywhere(self):
+        with patch('attendance.views._get_user_authorized_areas', return_value=[]):
+            self.assertTrue(_is_user_location_authorized(self.user, 45.0, 120.0))
+
+    def test_outside_location_blocks_both_punch_in_and_punch_out(self):
+        with patch(
+            'attendance.views._get_user_authorized_areas',
+            return_value=[self.area],
+        ):
+            for action in ('in', 'out'):
+                with self.subTest(action=action):
+                    request = self.request_factory.post(
+                        reverse('attendance:request_attendance'),
+                        {
+                            'punch_action': action,
+                            'latitude': '1',
+                            'longitude': '1',
+                            'location_accuracy': '10',
+                        },
+                    )
+                    request.user = self.user
+
+                    with (
+                        patch.object(BiometricLog.objects, 'filter', return_value=[]),
+                        patch.object(BiometricLog, 'save') as save_log,
+                        patch.object(BiometricLog.objects, 'update') as update_logs,
+                        patch('attendance.views.render', return_value=Mock()) as render_template,
+                    ):
+                        response = request_attendance(request)
+
+                    self.assertIs(response, render_template.return_value)
+                    self.assertEqual(
+                        render_template.call_args.args[2]['location_authorization_error'],
+                        'Your current location is outside the authorized areas assigned to your account.',
+                    )
+                    save_log.assert_not_called()
+                    update_logs.assert_not_called()
+
+    def test_punch_in_within_assigned_area_radius_is_saved(self):
+        request = self.request_factory.post(
+            reverse('attendance:request_attendance'),
+            {
+                'punch_action': 'in',
+                'latitude': '0.0016',
+                'longitude': '0',
+                'location_accuracy': '10',
+            },
+        )
+        request.user = self.user
+
+        with (
+            patch('attendance.views._get_user_authorized_areas', return_value=[self.area]),
+            patch.object(BiometricLog.objects, 'filter', return_value=[]),
+            patch.object(BiometricLog, 'save', autospec=True) as save_log,
+            patch('attendance.views.reverse_geocode', return_value=None),
+            patch('attendance.views.messages.success'),
+            patch('attendance.views.timezone.localdate', return_value=date(2026, 12, 8)),
+        ):
+            response = request_attendance(request)
+
+        self.assertRedirects(
+            response,
+            reverse('attendance:my_attendance_requests'),
+            fetch_redirect_response=False,
+        )
+        saved_log = save_log.call_args.args[0]
+        self.assertEqual(saved_log.latitude, 0.0016)
+        self.assertEqual(saved_log.longitude, 0.0)
+        self.assertEqual(saved_log.location_accuracy, 10.0)
 
 
 class AuthorizedAreaFormTests(SimpleTestCase):
