@@ -334,6 +334,7 @@ class AuthorizedArea(models.Model):
     """
     Represents a geographic area where employees are authorized to check in/out.
     """
+    id = models.BigAutoField(primary_key=True)
     areaName = models.CharField(max_length=150, unique=True)
     latitude = models.FloatField()
     longitude = models.FloatField()

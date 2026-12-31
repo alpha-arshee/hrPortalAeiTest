@@ -488,17 +488,35 @@ class AuthorizedAreaViewTests(SimpleTestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'Add authorized area')
-        self.assertContains(response, 'id="id_latitude"')
-        self.assertContains(response, 'id="id_longitude"')
-        self.assertNotContains(response, 'authorized-area-map')
-        self.assertNotContains(response, 'Use my current location')
+        self.assertContains(response, 'id="authorized-area-map"')
+        self.assertContains(response, 'Use my current location')
         self.assertContains(response, 'Saved areas')
         rendered_content = response.content.decode()
-        self.assertLess(rendered_content.index('Add authorized area'), rendered_content.index('Saved areas'))
+        self.assertLess(rendered_content.index('Add authorized area'), rendered_content.index('Choose location on map'))
+        self.assertGreater(rendered_content.index('Saved areas'), rendered_content.index('Choose location on map'))
         self.assertContains(response, 'Main Office')
         self.assertContains(response, 'Main Street, Example City')
         self.assertContains(response, reverse('attendance:authorized_area_detail', args=[3]))
         self.assertContains(response, reverse('attendance:manage_authorized_area_users', args=[3]))
+
+    def test_list_renders_area_without_id_without_reversing_action_urls(self):
+        area_without_id = SimpleNamespace(
+            id=None,
+            areaName='Legacy Office',
+            latitude=12.9,
+            longitude=77.6,
+            radius=150,
+            location_address='Legacy Street',
+        )
+        queryset = Mock()
+        queryset.order_by.return_value = [area_without_id]
+
+        with patch.object(AuthorizedArea.objects, 'all', return_value=queryset):
+            response = authorizedAreaView(self.make_request())
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Legacy Office')
+        self.assertContains(response, 'Actions unavailable: area has no ID.')
 
     @patch('attendance.views.reverse_geocode', return_value={'full_address': 'New Street, Example City'})
     @patch('attendance.views.messages.success')
