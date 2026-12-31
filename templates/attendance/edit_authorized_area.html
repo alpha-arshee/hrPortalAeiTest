@@ -1,6 +1,13 @@
 {% extends 'base.html' %}
+{% load static %}
 
 {% block title %}Edit {{ area.areaName }} | Authorized Areas{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<link rel="stylesheet" href="{% static 'css/authorized_area_map.css' %}">
+{% endblock %}
 
 {% block content %}
 <div class="container py-4">
@@ -9,17 +16,49 @@
         <p class="text-muted mb-0">Update the name or attendance boundary for {{ area.areaName }}.</p>
     </div>
 
-    <div class="card shadow-sm" style="max-width: 720px;">
-        <div class="card-body">
-            <form method="post">
-                {% csrf_token %}
-                {{ form.as_p }}
-                <div class="d-flex gap-2">
-                    <button type="submit" class="btn btn-primary">Save changes</button>
-                    <a href="{% url 'attendance:authorized_areas_list' %}" class="btn btn-outline-secondary">Cancel</a>
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white">
+                    <h2 class="h5 mb-0">Edit authorized area</h2>
                 </div>
-            </form>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        {{ form.as_p }}
+                        {% include 'attendance/_authorized_area_location_preview.html' %}
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">Save changes</button>
+                            <a href="{% url 'attendance:authorized_areas_list' %}" class="btn btn-outline-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-7">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white">
+                    <h2 class="h5 mb-0">Choose location on map</h2>
+                </div>
+                <div class="card-body">
+                    <div id="authorized-area-map" role="application" aria-label="Map for selecting an authorized area"></div>
+                    <small id="authorized-area-map-status" class="form-text text-muted" aria-live="polite">
+                        Click the map or drag the marker to set latitude and longitude.
+                    </small>
+                    <div class="mt-2">
+                        <button type="button" id="authorized-area-use-current-location" class="btn btn-outline-primary btn-sm">
+                            Use my current location
+                        </button>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="{% static 'js/authorized_area_map.js' %}"></script>
 {% endblock %}

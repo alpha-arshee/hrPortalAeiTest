@@ -1,0 +1,64 @@
+<div class="mb-3"
+     id="authorized-area-location-preview"
+     data-geocode-url="{% url 'attendance:authorized_area_location_preview' %}">
+    <label class="form-label" for="authorized-area-location-text">Location</label>
+    <div id="authorized-area-location-text" class="form-control bg-light text-break" aria-live="polite">
+        {% if area.location_address %}
+        {{ area.location_address }}
+        {% else %}
+        Enter latitude and longitude to look up the location.
+        {% endif %}
+    </div>
+    <small class="form-text text-muted">Lookup starts 5 seconds after you finish entering coordinates.</small>
+</div>
+
+<script>
+(() => {
+    const latitudeInput = document.getElementById('id_latitude');
+    const longitudeInput = document.getElementById('id_longitude');
+    const preview = document.getElementById('authorized-area-location-preview');
+    const locationText = document.getElementById('authorized-area-location-text');
+    if (!latitudeInput || !longitudeInput || !preview || !locationText) return;
+
+    let lookupTimer;
+    let currentRequest;
+
+    const scheduleLookup = () => {
+        window.clearTimeout(lookupTimer);
+        if (currentRequest) currentRequest.abort();
+
+        const latitude = latitudeInput.value.trim();
+        const longitude = longitudeInput.value.trim();
+        if (!latitude || !longitude) {
+            locationText.textContent = 'Enter latitude and longitude to look up the location.';
+            return;
+        }
+
+        locationText.textContent = 'Waiting for coordinates to stop changing...';
+        lookupTimer = window.setTimeout(async () => {
+            locationText.textContent = 'Looking up location...';
+            currentRequest = new AbortController();
+            const url = new URL(preview.dataset.geocodeUrl, window.location.origin);
+            url.searchParams.set('latitude', latitude);
+            url.searchParams.set('longitude', longitude);
+
+            try {
+                const response = await fetch(url, {
+                    headers: {'Accept': 'application/json'},
+                    signal: currentRequest.signal
+                });
+                const result = await response.json();
+                if (!response.ok) throw new Error(result.error || 'Location lookup failed.');
+                locationText.textContent = result.address;
+            } catch (error) {
+                if (error.name !== 'AbortError') {
+                    locationText.textContent = error.message || 'Location lookup failed.';
+                }
+            }
+        }, 2000);
+    };
+
+    latitudeInput.addEventListener('input', scheduleLookup);
+    longitudeInput.addEventListener('input', scheduleLookup);
+})();
+</script>

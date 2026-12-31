@@ -338,7 +338,12 @@ class AuthorizedArea(models.Model):
     latitude = models.FloatField()
     longitude = models.FloatField()
     radius = models.FloatField(help_text="Radius in meters from the center point")
+    location_address = models.CharField(max_length=500, null=True, blank=True)
+    users = models.ManyToManyField(User, blank=True, related_name='authorized_areas')
     # created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = [('latitude', 'longitude')]
     
     def __str__(self):
         return self.areaName

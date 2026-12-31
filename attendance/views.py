@@ -1,4 +1,5 @@
 from django.shortcuts import render, redirect
+from django.http import HttpResponseBadRequest, JsonResponse
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.management import call_command, CommandError
@@ -22,6 +23,7 @@ from .models import Leave
 
 from attendance.models import LeaveQuota
 from collections import defaultdict
+import math
 from django.shortcuts import get_object_or_404
 from django.views.decorators.http import require_http_methods, require_POST
 
@@ -1402,7 +1404,7 @@ def authorizedAreaView(request):
     if request.method == 'POST':
         form = AuthorizedAreaForm(request.POST)
         if form.is_valid():
-            form.save()
+            _save_authorized_area(form)
             messages.success(request, "Authorized area saved successfully.")
             return redirect('attendance:authorized_areas_list')
     else:
@@ -1415,12 +1417,79 @@ def authorizedAreaView(request):
     return render(request, 'attendance/authorized_area.html', context)
 
 
+def _save_authorized_area(form):
+    area = form.save(commit=False)
+    location_data = reverse_geocode(area.latitude, area.longitude)
+    area.location_address = location_data.get('full_address') if location_data else None
+    area.save()
+    return area
+
+
+@login_required
+@hr_admin_required
+@require_http_methods(['GET'])
+def authorized_area_location_preview(request):
+    """Return a reverse-geocoded address for the authorized-area form preview."""
+    try:
+        latitude = float(request.GET.get('latitude'))
+        longitude = float(request.GET.get('longitude'))
+    except (TypeError, ValueError):
+        return JsonResponse({'error': 'Enter valid latitude and longitude values.'}, status=400)
+
+    if not math.isfinite(latitude) or not math.isfinite(longitude):
+        return JsonResponse({'error': 'Enter valid latitude and longitude values.'}, status=400)
+    if not -90 <= latitude <= 90 or not -180 <= longitude <= 180:
+        return JsonResponse({'error': 'Latitude or longitude is out of range.'}, status=400)
+
+    location_data = reverse_geocode(latitude, longitude)
+    address = location_data.get('full_address') if location_data else None
+    if not address:
+        return JsonResponse({'error': 'Could not resolve a location for these coordinates.'}, status=502)
+
+    return JsonResponse({'address': address})
+
+
 @login_required
 @hr_admin_required
 def authorized_area_detail(request, area_id):
     """Display an authorized area's details."""
     area = get_object_or_404(AuthorizedArea, pk=area_id)
     return render(request, 'attendance/authorized_area_detail.html', {'area': area})
+
+
+@login_required
+@hr_admin_required
+def manage_authorized_area_users(request, area_id):
+    """Show users and their assignment to an authorized area."""
+    area = get_object_or_404(AuthorizedArea, pk=area_id)
+    users = User.objects.all().order_by('last_name', 'first_name', 'username')
+    assigned_user_ids = set(area.users.values_list('pk', flat=True))
+    return render(request, 'attendance/authorized_area_users.html', {
+        'area': area,
+        'users': users,
+        'assigned_user_ids': assigned_user_ids,
+    })
+
+
+@login_required
+@hr_admin_required
+@require_POST
+def update_authorized_area_user(request, area_id, user_id):
+    """Add or remove a user from an authorized area."""
+    area = get_object_or_404(AuthorizedArea, pk=area_id)
+    user = get_object_or_404(User, pk=user_id)
+    action = request.POST.get('action')
+
+    if action == 'add':
+        area.users.add(user)
+        messages.success(request, f'{user.username} added to {area.areaName}.')
+    elif action == 'remove':
+        area.users.remove(user)
+        messages.success(request, f'{user.username} removed from {area.areaName}.')
+    else:
+        return HttpResponseBadRequest('Invalid user assignment action.')
+
+    return redirect('attendance:manage_authorized_area_users', area_id=area.id)
 
 
 @login_required
@@ -1443,7 +1512,7 @@ def edit_authorized_area(request, area_id):
     if request.method == 'POST':
         form = AuthorizedAreaForm(request.POST, instance=area)
         if form.is_valid():
-            form.save()
+            _save_authorized_area(form)
             messages.success(request, "Authorized area updated successfully.")
             return redirect('attendance:authorized_areas_list')
     else:

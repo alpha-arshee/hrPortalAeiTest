@@ -1,4 +1,6 @@
 from django import forms
+from django.core.exceptions import ValidationError
+from django.db import connections
 from django.utils import timezone
 from .models import AuthorizedArea, BiometricLog, Leave
 from accounts.models import User
@@ -112,7 +114,49 @@ class AuthorizedAreaForm(forms.ModelForm):
         fields = ['areaName', 'latitude', 'longitude', 'radius']
         widgets = {
             'areaName': forms.TextInput(attrs={'class':'form-control'}),
-            'latitude': forms.NumberInput(attrs={'class':'form-control', 'step':'any'}),
-            'longitude': forms.NumberInput(attrs={'class':'form-control', 'step':'any'}),
+            'latitude': forms.TextInput(attrs={'class': 'form-control', 'inputmode': 'decimal'}),
+            'longitude': forms.TextInput(attrs={'class': 'form-control', 'inputmode': 'decimal'}),
             'radius': forms.NumberInput(attrs={'class':'form-control', 'step':'any'}),
         }
+
+    def validate_unique(self):
+        area_name = self.cleaned_data.get('areaName')
+        if not area_name:
+            return
+
+        database_alias = self.instance._state.db or 'default'
+        connection = connections[database_alias]
+        connection.ensure_connection()
+        collection = connection.connection[AuthorizedArea._meta.db_table]
+        query = {'areaName': area_name}
+        exclude_self = {}
+        if self.instance.pk is not None:
+            exclude_self['id'] = {'$ne': self.instance.pk}
+        query.update(exclude_self)
+
+        if collection.find_one(query, {'_id': 1}):
+            self.add_error(
+                'areaName',
+                ValidationError(
+                    'An authorized area with this name already exists.',
+                    code='unique',
+                ),
+            )
+
+        latitude = self.cleaned_data.get('latitude')
+        longitude = self.cleaned_data.get('longitude')
+        if latitude is None or longitude is None:
+            return
+
+        coordinate_query = {
+            'latitude': latitude,
+            'longitude': longitude,
+            **exclude_self,
+        }
+        if collection.find_one(coordinate_query, {'_id': 1}):
+            duplicate_coordinates = ValidationError(
+                'An authorized area already uses these coordinates.',
+                code='unique',
+            )
+            self.add_error('latitude', duplicate_coordinates)
+            self.add_error('longitude', duplicate_coordinates)

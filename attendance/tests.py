@@ -1,5 +1,5 @@
 from datetime import date, datetime
-from unittest.mock import Mock, patch
+from unittest.mock import Mock, call, patch
 
 from django.test import RequestFactory, SimpleTestCase
 from django.urls import reverse
@@ -8,11 +8,14 @@ from django.core.management.base import CommandError
 from types import SimpleNamespace
 
 from accounts.models import User
-from .forms import EmployeeAttendanceRequestForm
+from .forms import AuthorizedAreaForm, EmployeeAttendanceRequestForm
 from .models import AuthorizedArea, BiometricLog
 from .views import (
     authorizedAreaView,
     authorized_area_detail,
+    authorized_area_location_preview,
+    manage_authorized_area_users,
+    update_authorized_area_user,
     delete_authorized_area,
     edit_authorized_area,
     request_attendance,
@@ -32,6 +35,65 @@ class RequestAttendanceTests(SimpleTestCase):
         self.assertNotIn('punch_date', form.fields)
         self.assertFalse(form.is_valid())
         self.assertIn('300 meters', form.errors['location_accuracy'][0])
+
+
+class AuthorizedAreaFormTests(SimpleTestCase):
+    def test_coordinate_fields_are_text_inputs_with_decimal_keyboards(self):
+        form = AuthorizedAreaForm()
+
+        for field_name in ('latitude', 'longitude'):
+            widget = form.fields[field_name].widget
+            self.assertEqual(widget.input_type, 'text')
+            self.assertEqual(widget.attrs['inputmode'], 'decimal')
+
+    @patch('attendance.forms.connections')
+    def test_duplicate_area_name_is_checked_directly_in_mongodb(self, connections):
+        collection = Mock()
+        collection.find_one.side_effect = [{'_id': 'existing-area'}, None]
+        connection = Mock()
+        connection.connection = {'attendance_authorizedarea': collection}
+        connections.__getitem__.return_value = connection
+
+        form = AuthorizedAreaForm(data={
+            'areaName': 'Main Office',
+            'latitude': '12.9',
+            'longitude': '77.6',
+            'radius': '150',
+        })
+
+        self.assertFalse(form.is_valid())
+        self.assertIn('already exists', form.errors['areaName'][0])
+        connection.ensure_connection.assert_called_once_with()
+        collection.find_one.assert_has_calls([
+            call({'areaName': 'Main Office'}, {'_id': 1}),
+            call({'latitude': 12.9, 'longitude': 77.6}, {'_id': 1}),
+        ])
+
+    @patch('attendance.forms.connections')
+    def test_duplicate_coordinate_pair_is_rejected(self, connections):
+        collection = Mock()
+        collection.find_one.side_effect = [None, {'_id': 'existing-area'}]
+        connection = Mock()
+        connection.connection = {'attendance_authorizedarea': collection}
+        connections.__getitem__.return_value = connection
+
+        form = AuthorizedAreaForm(data={
+            'areaName': 'Second Office',
+            'latitude': '12.9',
+            'longitude': '77.6',
+            'radius': '150',
+        })
+
+        self.assertFalse(form.is_valid())
+        self.assertIn('these coordinates', form.errors['latitude'][0])
+        self.assertIn('these coordinates', form.errors['longitude'][0])
+        collection.find_one.assert_has_calls([
+            call({'areaName': 'Second Office'}, {'_id': 1}),
+            call(
+                {'latitude': 12.9, 'longitude': 77.6},
+                {'_id': 1},
+            ),
+        ])
 
     def test_submission_saves_attendance_directly_to_biometric_log(self):
         user = User(
@@ -299,6 +361,8 @@ class AuthorizedAreaViewTests(SimpleTestCase):
             latitude=12.9,
             longitude=77.6,
             radius=150,
+            location_address='Main Street, Example City',
+            save=Mock(),
         )
 
     def make_request(self, method='get', data=None):
@@ -318,18 +382,32 @@ class AuthorizedAreaViewTests(SimpleTestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'Add authorized area')
+        self.assertContains(response, 'id="authorized-area-map"')
+        self.assertContains(response, 'Use my current location')
+        self.assertContains(response, 'Saved areas')
+        rendered_content = response.content.decode()
+        self.assertLess(rendered_content.index('Add authorized area'), rendered_content.index('Choose location on map'))
+        self.assertGreater(rendered_content.index('Saved areas'), rendered_content.index('Choose location on map'))
         self.assertContains(response, 'Main Office')
+        self.assertContains(response, 'Main Street, Example City')
         self.assertContains(response, reverse('attendance:authorized_area_detail', args=[3]))
+        self.assertContains(response, reverse('attendance:manage_authorized_area_users', args=[3]))
 
+    @patch('attendance.views.reverse_geocode', return_value={'full_address': 'New Street, Example City'})
     @patch('attendance.views.messages.success')
     @patch('attendance.views.AuthorizedAreaForm')
-    def test_create_saves_and_redirects(self, form_class, success_message):
+    def test_create_saves_geocoded_location_and_redirects(self, form_class, success_message, reverse_geocode):
         form = form_class.return_value
         form.is_valid.return_value = True
+        area = Mock(latitude=12.9, longitude=77.6)
+        form.save.return_value = area
 
         response = authorizedAreaView(self.make_request('post', {'areaName': 'New Office'}))
 
-        form.save.assert_called_once_with()
+        form.save.assert_called_once_with(commit=False)
+        reverse_geocode.assert_called_once_with(12.9, 77.6)
+        self.assertEqual(area.location_address, 'New Street, Example City')
+        area.save.assert_called_once_with()
         self.assertRedirects(response, reverse('attendance:authorized_areas_list'), fetch_redirect_response=False)
         success_message.assert_called_once()
 
@@ -351,15 +429,19 @@ class AuthorizedAreaViewTests(SimpleTestCase):
         self.assertEqual(response.status_code, 405)
         get_area.assert_not_called()
 
+    @patch('attendance.views.reverse_geocode', return_value={'full_address': 'Updated Street, Example City'})
     @patch('attendance.views.messages.success')
     @patch('attendance.views.get_object_or_404')
-    def test_edit_updates_and_redirects(self, get_area, success_message):
+    def test_edit_updates_location_and_redirects(self, get_area, success_message, reverse_geocode):
         get_area.return_value = self.area
         with patch('attendance.views.AuthorizedAreaForm') as form_class:
             form_class.return_value.is_valid.return_value = True
+            form_class.return_value.save.return_value = self.area
             response = edit_authorized_area(self.make_request('post', {'areaName': 'Updated'}), area_id=3)
 
-        form_class.return_value.save.assert_called_once_with()
+        form_class.return_value.save.assert_called_once_with(commit=False)
+        reverse_geocode.assert_called_once_with(12.9, 77.6)
+        self.assertEqual(self.area.location_address, 'Updated Street, Example City')
         self.assertRedirects(response, reverse('attendance:authorized_areas_list'), fetch_redirect_response=False)
         success_message.assert_called_once()
 
@@ -372,3 +454,96 @@ class AuthorizedAreaViewTests(SimpleTestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'Main Office')
         self.assertContains(response, '150 meters')
+        self.assertContains(response, 'Main Street, Example City')
+
+    @patch('attendance.views.reverse_geocode', return_value={'full_address': 'Resolved Street'})
+    def test_location_preview_returns_reverse_geocoded_address(self, reverse_geocode):
+        request = self.request_factory.get(
+            reverse('attendance:authorized_area_location_preview'),
+            {'latitude': '12.9', 'longitude': '77.6'},
+        )
+        request.user = self.user
+
+        response = authorized_area_location_preview(request)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertJSONEqual(response.content, {'address': 'Resolved Street'})
+        reverse_geocode.assert_called_once_with(12.9, 77.6)
+
+    @patch('attendance.views.reverse_geocode')
+    def test_location_preview_rejects_out_of_range_coordinates(self, reverse_geocode):
+        request = self.request_factory.get(
+            reverse('attendance:authorized_area_location_preview'),
+            {'latitude': '91', 'longitude': '77.6'},
+        )
+        request.user = self.user
+
+        response = authorized_area_location_preview(request)
+
+        self.assertEqual(response.status_code, 400)
+        reverse_geocode.assert_not_called()
+
+    @patch('attendance.views.get_object_or_404')
+    def test_manage_users_lists_users_and_assignment_status(self, get_area):
+        employee = SimpleNamespace(
+            id=11,
+            pk=11,
+            username='employee1',
+            first_name='Employee',
+            last_name='One',
+            employee_id='1001',
+            get_full_name=lambda: 'Employee One',
+            get_role_display=lambda: 'Employee',
+        )
+        self.area.users = Mock()
+        self.area.users.values_list.return_value = [11]
+        get_area.return_value = self.area
+
+        queryset = Mock()
+        queryset.order_by.return_value = [employee]
+        with patch.object(User.objects, 'all', return_value=queryset) as users_query:
+            response = manage_authorized_area_users(self.make_request(), area_id=3)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Employee One')
+        self.assertContains(response, 'Assigned')
+        self.assertContains(response, 'Remove')
+        users_query.assert_called_once_with()
+
+    @patch('attendance.views.messages.success')
+    @patch('attendance.views.get_object_or_404')
+    def test_update_user_adds_or_removes_assignment(self, get_object, success_message):
+        employee = SimpleNamespace(id=11, username='employee1')
+        self.area.users = Mock()
+        get_object.side_effect = [self.area, employee]
+
+        response = update_authorized_area_user(
+            self.make_request('post', {'action': 'add'}),
+            area_id=3,
+            user_id=11,
+        )
+
+        self.area.users.add.assert_called_once_with(employee)
+        self.assertRedirects(
+            response,
+            reverse('attendance:manage_authorized_area_users', args=[3]),
+            fetch_redirect_response=False,
+        )
+        success_message.assert_called_once()
+
+        self.area.users.add.reset_mock()
+        self.area.users.remove.reset_mock()
+        get_object.side_effect = [self.area, employee]
+
+        response = update_authorized_area_user(
+            self.make_request('post', {'action': 'remove'}),
+            area_id=3,
+            user_id=11,
+        )
+
+        self.area.users.remove.assert_called_once_with(employee)
+        self.assertRedirects(
+            response,
+            reverse('attendance:manage_authorized_area_users', args=[3]),
+            fetch_redirect_response=False,
+        )
