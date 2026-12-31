@@ -833,6 +833,119 @@
     color: #f0a3b1;
 }
 
+.employee-dark-mode .employee-content .employee-dashboard {
+    --dashboard-ink: var(--employee-text);
+    --dashboard-muted: var(--employee-muted);
+    --dashboard-border: var(--employee-border);
+    background: var(--employee-canvas);
+    color: var(--employee-text);
+}
+
+.employee-dark-mode .employee-content .employee-dashboard .dashboard-titlebar h1,
+.employee-dark-mode .employee-content .employee-dashboard .dashboard-hero h1,
+.employee-dark-mode .employee-content .employee-dashboard .dashboard-hero h2,
+.employee-dark-mode .employee-content .employee-dashboard .dashboard-profile-name,
+.employee-dark-mode .employee-content .employee-dashboard .dashboard-profile-detail-value,
+.employee-dark-mode .employee-content .employee-dashboard .dashboard-insight-title,
+.employee-dark-mode .employee-content .employee-dashboard .dashboard-insight-value,
+.employee-dark-mode .employee-content .employee-dashboard .dashboard-leave-item,
+.employee-dark-mode .employee-content .employee-dashboard .dashboard-payroll-period,
+.employee-dark-mode .employee-content .employee-dashboard .activity-time {
+    color: var(--employee-text);
+}
+
+.employee-dark-mode .employee-content .employee-dashboard .dashboard-breadcrumb,
+.employee-dark-mode .employee-content .employee-dashboard .dashboard-hero p:last-child,
+.employee-dark-mode .employee-content .employee-dashboard .dashboard-date-pill,
+.employee-dark-mode .employee-content .employee-dashboard .dashboard-profile-role,
+.employee-dark-mode .employee-content .employee-dashboard .dashboard-profile-detail-label,
+.employee-dark-mode .employee-content .employee-dashboard .dashboard-insight-caption,
+.employee-dark-mode .employee-content .employee-dashboard .dashboard-insight-meta,
+.employee-dark-mode .employee-content .employee-dashboard .dashboard-insight-value small,
+.employee-dark-mode .employee-content .employee-dashboard .dashboard-leave-item small,
+.employee-dark-mode .employee-content .employee-dashboard .activity-ip {
+    color: var(--employee-muted);
+}
+
+.employee-dark-mode .employee-content .employee-dashboard .dashboard-hero,
+.employee-dark-mode .employee-content .employee-dashboard .dashboard-date-pill,
+.employee-dark-mode .employee-content .employee-dashboard .stat-card,
+.employee-dark-mode .employee-content .employee-dashboard .card,
+.employee-dark-mode .employee-content .employee-dashboard .dashboard-profile-panel,
+.employee-dark-mode .employee-content .employee-dashboard .dashboard-quick-link {
+    border-color: var(--employee-border);
+    background: var(--employee-surface);
+    color: var(--employee-text);
+}
+
+.employee-dark-mode .employee-content .employee-dashboard .dashboard-hero {
+    background-image: none;
+}
+
+.employee-dark-mode .employee-content .employee-dashboard .card-header {
+    border-color: var(--employee-border);
+    background: var(--employee-surface);
+    color: var(--employee-text);
+}
+
+.employee-dark-mode .employee-content .employee-dashboard .dashboard-profile-identity,
+.employee-dark-mode .employee-content .employee-dashboard .info-row,
+.employee-dark-mode .employee-content .employee-dashboard .dashboard-insight-footer,
+.employee-dark-mode .employee-content .employee-dashboard .activity-item {
+    border-color: var(--employee-border);
+}
+
+.employee-dark-mode .employee-content .employee-dashboard .info-label {
+    color: var(--employee-muted);
+}
+
+.employee-dark-mode .employee-content .employee-dashboard .info-value {
+    color: var(--employee-text);
+}
+
+.employee-dark-mode .employee-content .employee-dashboard .btn-action-secondary {
+    border-color: var(--employee-border);
+    background: #34354b;
+    color: var(--employee-text);
+}
+
+.employee-dark-mode .employee-content .employee-dashboard .btn-action-secondary:hover,
+.employee-dark-mode .employee-content .employee-dashboard .dashboard-quick-link:hover {
+    background: #3a3b52;
+}
+
+.employee-dark-mode .employee-content .employee-dashboard .skill-tag,
+.employee-dark-mode .employee-content .employee-dashboard .stat-icon,
+.employee-dark-mode .employee-content .employee-dashboard .dashboard-insight-icon,
+.employee-dark-mode .employee-content .employee-dashboard .activity-icon {
+    border-color: var(--employee-border);
+    background: #34354b;
+    color: #a9aaff;
+}
+
+.employee-dark-mode .employee-content .employee-dashboard .dashboard-quick-link-copy strong {
+    color: var(--employee-text);
+}
+
+.employee-dark-mode .employee-content .employee-dashboard .dashboard-quick-link-copy small {
+    color: var(--employee-muted);
+}
+
+.employee-dark-mode .employee-content .employee-dashboard .dashboard-mini-badge.pending {
+    background: #443924;
+    color: #f3c66d;
+}
+
+.employee-dark-mode .employee-content .employee-dashboard .dashboard-mini-badge.approved {
+    background: #203b33;
+    color: #8bd1ad;
+}
+
+.employee-dark-mode .employee-content .employee-dashboard .dashboard-mini-badge.rejected {
+    background: #442d35;
+    color: #f0a3b1;
+}
+
 @media (max-width: 991.98px) {
     .employee-sidebar {
         width: min(280px, 84vw);

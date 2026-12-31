@@ -1,9 +1,25 @@
 import json
 from types import SimpleNamespace
 
-from django.test import SimpleTestCase
+from django.contrib.auth.models import AnonymousUser
+from django.test import RequestFactory, SimpleTestCase, override_settings
+from django.urls import reverse
 
 from .utils import get_user_count, get_user_counts_data, get_user_counts_json
+from .views import user_login
+
+
+class LoginThemeTests(SimpleTestCase):
+    @override_settings(STATICFILES_STORAGE='django.contrib.staticfiles.storage.StaticFilesStorage')
+    def test_anonymous_login_page_exposes_day_night_toggle(self):
+        request = RequestFactory().get(reverse('accounts:login'))
+        request.user = AnonymousUser()
+        request._messages = []
+
+        response = user_login(request)
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'id="portalThemeToggle"')
+        self.assertContains(response, 'Toggle day/night mode')
 
 
 class UserCountTests(SimpleTestCase):

@@ -791,6 +791,12 @@
                         </ul>
                     </li>
                     {% else %}
+                    <li class="nav-item d-flex align-items-center">
+                        <button type="button" class="portal-theme-toggle" id="portalThemeToggle"
+                                aria-label="Switch to dark mode" title="Toggle day/night mode" aria-pressed="false">
+                            <i class="far fa-moon" aria-hidden="true"></i>
+                        </button>
+                    </li>
                     <li class="nav-item">
                         <a class="nav-link" href="{% url 'accounts:login' %}">
                             <i class="fas fa-sign-in-alt me-1"></i>Login
@@ -857,12 +863,16 @@
             }
 
             var savedTheme = window.localStorage.getItem('aei-portal-theme');
+            if (savedTheme === null) {
+                savedTheme = window.localStorage.getItem('aei-employee-theme');
+            }
             applyTheme(savedTheme === 'dark');
 
             if (toggle) {
                 toggle.addEventListener('click', function () {
                     var isDark = !body.classList.contains('portal-dark-mode');
                     window.localStorage.setItem('aei-portal-theme', isDark ? 'dark' : 'light');
+                    window.localStorage.setItem('aei-employee-theme', isDark ? 'dark' : 'light');
                     applyTheme(isDark);
                 });
             }

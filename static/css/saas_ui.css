@@ -454,6 +454,26 @@
     color: var(--saas-muted);
 }
 
+.portal-shell.portal-dark-mode .login-wrapper {
+    background: var(--saas-canvas);
+    color: var(--saas-text);
+}
+
+.portal-shell.portal-dark-mode .login-wrapper .login-card > .card-footer {
+    border-color: var(--saas-border) !important;
+    background-color: var(--saas-surface) !important;
+    color: var(--saas-text);
+}
+
+.portal-shell.portal-dark-mode .login-wrapper .form-label,
+.portal-shell.portal-dark-mode .login-wrapper .card-title {
+    color: var(--saas-text);
+}
+
+.portal-shell.portal-dark-mode .login-wrapper .text-muted {
+    color: var(--saas-muted) !important;
+}
+
 @media (max-width: 991.98px) {
     .portal-shell .navbar .navbar-collapse {
         max-height: 78vh;

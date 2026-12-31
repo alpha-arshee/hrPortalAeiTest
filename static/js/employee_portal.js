@@ -6,12 +6,22 @@
     var themeToggle = document.getElementById('employeeThemeToggle');
     var search = document.getElementById('employeeNavSearch');
 
-    if (window.localStorage.getItem('aei-employee-theme') === 'dark') {
-        shell.classList.add('employee-dark-mode');
+    function applyTheme(isDark) {
+        shell.classList.toggle('employee-dark-mode', isDark);
         if (themeToggle) {
-            themeToggle.innerHTML = '<i class="far fa-sun"></i>';
+            themeToggle.innerHTML = isDark
+                ? '<i class="far fa-sun"></i>'
+                : '<i class="far fa-moon"></i>';
+            themeToggle.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+            themeToggle.setAttribute('aria-pressed', isDark ? 'true' : 'false');
         }
     }
+
+    var savedTheme = window.localStorage.getItem('aei-portal-theme');
+    if (savedTheme === null) {
+        savedTheme = window.localStorage.getItem('aei-employee-theme');
+    }
+    applyTheme(savedTheme === 'dark');
 
     if (window.localStorage.getItem('aei-employee-sidebar') === 'collapsed' &&
         window.matchMedia('(min-width: 992px)').matches) {
@@ -62,11 +72,10 @@
 
     if (themeToggle) {
         themeToggle.addEventListener('click', function () {
-            var isDark = shell.classList.toggle('employee-dark-mode');
+            var isDark = !shell.classList.contains('employee-dark-mode');
             window.localStorage.setItem('aei-employee-theme', isDark ? 'dark' : 'light');
-            themeToggle.innerHTML = isDark
-                ? '<i class="far fa-sun"></i>'
-                : '<i class="far fa-moon"></i>';
+            window.localStorage.setItem('aei-portal-theme', isDark ? 'dark' : 'light');
+            applyTheme(isDark);
         });
     }
 
